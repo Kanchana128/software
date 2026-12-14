@@ -1,6 +1,6 @@
 [build]
-  publish = "."
-  command = "echo 'Static HTML site - no build needed'"
+  publish = "dist"
+  command = "mkdir -p dist && cp skill2intern_ai_recommender.html Skill2Intern_Software_Development_Lab_Manual.docx dist/"
 
 [[redirects]]
   from = "/"
