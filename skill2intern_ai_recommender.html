@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill2Intern – AI-Based Internship Recommendation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & CSS VARIABLES (8px spacing scale, Material/HIG clarity)
+       ========================================================================= */
+    :root {
+      --primary: #1E3A8A;        /* Deep Blue */
+      --primary-hover: #172554;
+      --accent: #14B8A6;         /* Teal */
+      --accent-hover: #0D9488;
+      --accent-soft: #CCFBF1;
+      --accent-text: #0F766E;
+      --warning: #F59E0B;        /* Warning Orange */
+      --warning-bg: #FEF3C7;
+      --warning-text: #B45309;
+      --success: #22C55E;        /* Success Green */
+      --success-bg: #DCFCE7;
+      --success-text: #15803D;
+      --danger: #EF4444;         /* Danger Red */
+      --danger-bg: #FEE2E2;
+      --danger-text: #B91C1C;
+
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --muted: #64748B;
+
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --focus-ring: 0 0 0 3px rgba(20, 184, 166, 0.4);
+    }
+
+    body.dark {
+      --primary: #60A5FA;
+      --primary-hover: #3B82F6;
+      --accent: #14B8A6;
+      --accent-hover: #2DD4BF;
+      --accent-soft: #134E4A;
+      --accent-text: #5EEAD4;
+      --warning-bg: #451A03;
+      --warning-text: #FCD34D;
+      --success-bg: #052E16;
+      --success-text: #86EFAC;
+      --danger-bg: #450A0A;
+      --danger-text: #FCA5A5;
+
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-alt: #1E293B;
+      --border: #273549;
+      --text: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --muted: #94A3B8;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 72px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 768px) { body { padding-bottom: 0; } }
+    :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+    /* =========================================================================
+       2. NAVIGATION (Desktop Top Bar + Mobile Fixed Bottom Bar)
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.dark .topbar { background: rgba(11, 17, 32, 0.94); }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--primary);
+      font-family: "Poppins", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 1.12rem;
+    }
+
+    .brand-pill {
+      font-family: "Inter", sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    @media (min-width: 768px) { .desktop-nav { display: flex; } }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s, color 0.18s;
+    }
+    .nav-tab:hover { background: var(--surface-alt); color: var(--primary); }
+    .nav-tab.active { background: var(--accent-soft); color: var(--accent-text); }
+
+    .nav-count {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    body.dark .nav-count { color: #0B1120; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+
+    .theme-toggle {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .theme-toggle:hover { border-color: var(--accent); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 110;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    @media (min-width: 768px) { .bottom-nav { display: none; } }
+
+    .bottom-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .bottom-nav-btn.active { color: var(--accent-text); }
+
+    /* =========================================================================
+       3. CONTAINER, VIEWS & NOTION/COURSERA HERO
+       ========================================================================= */
+    .container { max-width: 1220px; margin: 0 auto; padding: 24px 16px 48px; }
+    .view-panel { display: none; animation: fadeSlideIn 0.26s ease both; }
+    .view-panel.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero { text-align: center; max-width: 820px; margin: 0 auto; padding: 48px 16px 32px; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: "Poppins", "Inter", sans-serif;
+      font-size: clamp(2rem, 4.3vw, 3.05rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--primary);
+      margin: 0 0 14px;
+    }
+    .hero p { font-size: 1.08rem; color: var(--text-secondary); max-width: 640px; margin: 0 auto 26px; }
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .trust-item { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* =========================================================================
+       4. BUTTONS, CARDS, STATS & TABLES
+       ========================================================================= */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.16s ease, background 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #FFFFFF; box-shadow: 0 6px 18px rgba(20, 184, 166, 0.25); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    body.dark .btn-primary { color: #0B1120; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent-text); }
+    .btn-sm { padding: 7px 13px; font-size: 0.8rem; border-radius: 10px; }
+
+    .ripple-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: scale(0);
+      animation: rippleAnim 0.55s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      margin-bottom: 16px;
+    }
+    .card-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+
+    .stat-card { padding: 16px; margin-bottom: 0; }
+    .stat-num { font-size: 1.65rem; font-weight: 800; color: var(--primary); font-family: "Poppins", sans-serif; }
+    .stat-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .sec-title { font-family: "Poppins", "Inter", sans-serif; font-size: 1.45rem; margin: 0 0 6px; color: var(--primary); }
+    .sec-sub { margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text-secondary); }
+
+    /* =========================================================================
+       5. FORMS, PROMPT ASSISTANT & CHIPS
+       ========================================================================= */
+    .prompt-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+    .prompt-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .prompt-row input { flex: 1 1 260px; margin-bottom: 0; }
+    .ai-bubble {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="url"], textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .chip-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover, .chip-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+    .alert-box { padding: 11px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; margin-bottom: 12px; display: none; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .alert-warn { background: var(--warning-bg); color: var(--warning-text); }
+
+    /* =========================================================================
+       6. SPLIT VIEW, INTERNSHALA CARDS, PROGRESS RINGS & BADGES
+       ========================================================================= */
+    .split-layout { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 16px; }
+    @media (min-width: 900px) {
+      .split-layout { grid-template-columns: 1.05fr 1.2fr; align-items: start; }
+      .detail-sticky { position: sticky; top: 80px; }
+    }
+
+    .job-list { display: flex; flex-direction: column; gap: 12px; }
+    .job-card { cursor: pointer; border-width: 1.5px; margin-bottom: 0; }
+    .job-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16), var(--shadow-md); }
+
+    .card-header-flex { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .match-ring { position: relative; width: 58px; height: 58px; flex-shrink: 0; }
+    .match-ring svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--border); stroke-width: 5.5; }
+    .ring-fill { fill: none; stroke: var(--accent); stroke-width: 5.5; stroke-linecap: round; transition: stroke-dashoffset 0.7s ease; }
+    .ring-label {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; line-height: 1; color: var(--primary);
+    }
+    .ring-label span { font-size: 0.58rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
+    .badge-green { background: var(--success-bg); color: var(--success-text); }
+    .badge-orange { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-teal { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-neutral { background: var(--surface-alt); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    .why-callout { background: var(--surface-alt); border-left: 4px solid var(--accent); padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; margin: 12px 0; }
+    .gap-step { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .gap-step:last-child { border-bottom: none; }
+
+    .skeleton-card {
+      height: 130px; border-radius: var(--radius-lg);
+      background: linear-gradient(90deg, var(--surface-alt) 25%, var(--border) 50%, var(--surface-alt) 75%);
+      background-size: 200% 100%; animation: shimmer 1.1s infinite linear;
+    }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    .progress-track { width: 100%; height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; transition: width 0.5s ease; }
+
+    /* =========================================================================
+       7. MODALS, TOASTS & CODE PREVIEW
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); max-width: 520px; width: 100%; padding: 22px;
+      box-shadow: var(--shadow-md); max-height: 90vh; overflow-y: auto;
+    }
+
+    .toast-stack { position: fixed; bottom: 80px; right: 16px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 768px) { .toast-stack { bottom: 20px; } }
+    .toast {
+      background: #0F172A; color: #FFFFFF; padding: 10px 16px; border-radius: 12px;
+      font-size: 0.86rem; font-weight: 600; box-shadow: var(--shadow-md); border-left: 4px solid var(--accent);
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    pre { background: #0F172A; color: #E2E8F0; padding: 14px; border-radius: var(--radius-md); overflow-x: auto; font-size: 0.8rem; line-height: 1.45; margin: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================== TOP NAVBAR (DESKTOP) ======================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path>
+        </svg>
+        Skill2Intern
+        <span class="brand-pill">ID 25034</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-tab active" data-nav="home">Home</button>
+        <button type="button" class="nav-tab" data-nav="matcher">AI Matcher</button>
+        <button type="button" class="nav-tab" data-nav="tracker">
+          Apps &amp; Alerts <span id="trackerBadge" class="nav-count">0</span>
+        </button>
+        <button type="button" class="nav-tab role-tab" data-role="recruiter" data-nav="recruiter" style="display:none;">Recruiter Portal</button>
+        <button type="button" class="nav-tab role-tab" data-role="faculty" data-nav="faculty" style="display:none;">Faculty Report</button>
+        <button type="button" class="nav-tab role-tab" data-role="admin" data-nav="admin" style="display:none;">Admin Panel</button>
+        <button type="button" class="nav-tab" data-nav="guide">How It Works</button>
+        <button type="button" class="nav-tab" data-nav="api">Portal API</button>
+      </nav>
+
+      <div class="nav-right">
+        <span id="currentUserChip" class="user-chip">Guest</span>
+        <button id="openAuthBtn" type="button" class="btn btn-primary btn-sm">Login / Register</button>
+        <button id="logoutBtn" type="button" class="btn btn-outline btn-sm" style="display:none;">Logout</button>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle light or dark mode">
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== MOBILE BOTTOM BAR ======================== -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="bottom-nav-btn active" data-nav="home">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+      Home
+    </button>
+    <button type="button" class="bottom-nav-btn" data-nav="matcher">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      Match
+    </button>
+    <button type="button" class="bottom-nav-btn" data-nav="tracker">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path></svg>
+      Apps
+    </button>
+    <button type="button" class="bottom-nav-btn" data-nav="guide">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path></svg>
+      Guide
+    </button>
+    <button type="button" id="mobileAuthBtn" class="bottom-nav-btn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      Account
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- ======================== VIEW 1: HOME ======================== -->
+    <section id="view-home" class="view-panel active">
+      <div class="hero">
+        <div class="hero-eyebrow">PM Internship Scheme &bull; Problem Statement ID 25034</div>
+        <h1>Find Internships That Actually Fit Your Skills.</h1>
+        <p>Complete role-based internship platform with AI TF-IDF matching, skill-gap coaching, Easy Apply, deadline alerts, and recruiter/faculty/admin portals.</p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-accent" data-nav="matcher">Find My Internships &rarr;</button>
+          <button type="button" class="btn btn-outline" id="heroAuthBtn">Login / Switch Role</button>
+        </div>
+
+        <div class="trust-strip">
+          <span class="trust-item"><span id="homeCatalogueCount">32</span> PM Internships</span>
+          <span class="trust-item">10th to PG Eligibility</span>
+          <span class="trust-item">TF-IDF + Skill-Gap Coach</span>
+          <span class="trust-item">Student, Recruiter, Faculty &amp; Admin</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card-lift">
+          <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <h3 style="margin:0 0 6px;">Eligibility &amp; Deadline Guard</h3>
+          <p class="sec-sub" style="margin:0;">Filters by education (10th–PG) and active deadlines, while alerting students about opportunities closing within 7 days.</p>
+        </article>
+        <article class="card card-lift">
+          <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg></div>
+          <h3 style="margin:0 0 6px;">AI Ranking &amp; Skill Coach</h3>
+          <p class="sec-sub" style="margin:0;">TF-IDF + Cosine Similarity rank top matches, explain why they fit, show missing skills in orange, and simulate adding skills.</p>
+        </article>
+        <article class="card card-lift">
+          <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg></div>
+          <h3 style="margin:0 0 6px;">End-to-End Portal Roles</h3>
+          <p class="sec-sub" style="margin:0;">Students apply &amp; track status, Recruiters post &amp; shortlist (`APPLIED`→`SELECTED`), Faculty view reports, and Admins manage users &amp; master lists.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================== VIEW 2: STUDENT AI MATCHER & PROFILE ======================== -->
+    <section id="view-matcher" class="view-panel">
+      <h2 class="sec-title">AI Internship Matcher &amp; Student Profile</h2>
+      <p class="sec-sub">Use the natural-language AI prompt or update your profile &amp; search filters below (FR2–FR8, FR12).</p>
+
+      <div class="prompt-panel">
+        <label for="aiPromptInput" style="color:var(--primary);">Interactive AI Prompt Assistant</label>
+        <form id="aiPromptForm" class="prompt-row" novalidate>
+          <input id="aiPromptInput" type="text" placeholder="e.g. I am Riya, UG student knowing python, sql, excel in Bengaluru for Data & AI" />
+          <button id="aiPromptBtn" type="submit" class="btn btn-accent">Ask AI Coach</button>
+        </form>
+        <div class="chip-row" style="margin-top:10px;">
+          <span class="sec-sub" style="margin:0; font-size:0.78rem;">Try prompt:</span>
+          <button type="button" class="chip-btn prompt-chip" data-prompt="I am Riya, UG student knowing python, sql, excel, data analysis in Bengaluru for Data & AI">UG Data &amp; AI</button>
+          <button type="button" class="chip-btn prompt-chip" data-prompt="12th pass with ms office, communication, customer service in Chennai">12th Banking/Ops</button>
+          <button type="button" class="chip-btn prompt-chip" data-prompt="Diploma in autocad and solidworks looking for manufacturing in Pune">Diploma CAD Pune</button>
+          <button type="button" class="chip-btn prompt-chip" data-prompt="PG student interested in machine learning and nlp in Hyderabad">PG AI / NLP</button>
+        </div>
+        <div id="aiReplyBox" class="ai-bubble" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <div id="formAlert" class="alert-box alert-danger" role="alert"></div>
+        <form id="profileForm" novalidate>
+          <div class="grid-3" style="margin-top:0;">
+            <div>
+              <label for="studentName">Full Name *</label>
+              <input id="studentName" type="text" placeholder="e.g. Riya Sharma" required />
+            </div>
+            <div>
+              <label for="studentDept">Department / Course</label>
+              <input id="studentDept" type="text" placeholder="e.g. B.Tech CSE (AIML)" />
+            </div>
+            <div>
+              <label for="educationLevel">Education Level *</label>
+              <select id="educationLevel" required>
+                <option value="">Select education...</option>
+                <option value="10th">10th Pass</option>
+                <option value="12th">12th Pass</option>
+                <option value="Diploma">Diploma / ITI</option>
+                <option value="UG" selected>UG (Undergraduate)</option>
+                <option value="PG">PG (Postgraduate)</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="skillsInput">Your Skills (comma-separated) *</label>
+          <input id="skillsInput" type="text" list="masterSkillsList" placeholder="e.g. python, sql, excel, data analysis" required />
+          <datalist id="masterSkillsList"></datalist>
+          <div class="chip-row" style="margin:-4px 0 12px;">
+            <span class="sec-sub" style="margin:0; font-size:0.78rem;">Quick add:</span>
+            <button type="button" class="chip-btn skill-chip" data-skill="python">+ python</button>
+            <button type="button" class="chip-btn skill-chip" data-skill="sql">+ sql</button>
+            <button type="button" class="chip-btn skill-chip" data-skill="excel">+ excel</button>
+            <button type="button" class="chip-btn skill-chip" data-skill="html">+ html</button>
+            <button type="button" class="chip-btn skill-chip" data-skill="javascript">+ javascript</button>
+            <button type="button" class="chip-btn skill-chip" data-skill="communication">+ communication</button>
+            <button type="button" class="chip-btn skill-chip" data-skill="autocad">+ autocad</button>
+            <button type="button" class="chip-btn skill-chip" data-skill="tally">+ tally</button>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:0;">
+            <div>
+              <label for="sectorInput">Preferred Sector</label>
+              <select id="sectorInput"></select>
+            </div>
+            <div>
+              <label for="locationInput">Preferred Location</label>
+              <input id="locationInput" type="text" placeholder="e.g. Bengaluru, Remote" />
+            </div>
+            <div>
+              <label for="deadlineFilterInput">Deadline On or Before</label>
+              <input id="deadlineFilterInput" type="date" />
+            </div>
+            <div>
+              <label for="topKInput">Matches to Show</label>
+              <select id="topKInput">
+                <option value="3">Top 3</option>
+                <option value="4">Top 4</option>
+                <option value="5" selected>Top 5</option>
+                <option value="32">Show All Eligible</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save Profile &amp; Find Matches</button>
+            <button type="button" id="demoBtn" class="btn btn-outline">Load Sample Student</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="resultsRegion" style="margin-top:20px; display:none;">
+        <div class="card-header-flex" style="flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0; color:var(--primary);">Top Recommended Internships</h3>
+            <p id="resultsSummary" class="sec-sub" style="margin:2px 0 0;"></p>
+          </div>
+          <div class="chip-row" aria-label="Filter results">
+            <button type="button" class="chip-btn filter-chip active" data-filter="all">All Matches</button>
+            <button type="button" class="chip-btn filter-chip" data-filter="remote">Remote Only</button>
+            <button type="button" class="chip-btn filter-chip" data-filter="high">70%+ Match</button>
+          </div>
+        </div>
+        <div id="noMatchBox" class="alert-box alert-warn"></div>
+        <div id="skeletonArea" class="split-layout" style="display:none;">
+          <div class="job-list"><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
+          <div class="skeleton-card" style="height:340px;"></div>
+        </div>
+        <div id="splitResults" class="split-layout">
+          <div id="resultsList" class="job-list" role="listbox" aria-label="Recommended internships"></div>
+          <aside id="detailPane" class="card detail-sticky" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== VIEW 3: STUDENT APPLICATIONS, SAVED & NOTIFICATIONS ======================== -->
+    <section id="view-tracker" class="view-panel">
+      <h2 class="sec-title">Applications, Saved Jobs &amp; Deadline Alerts</h2>
+      <p class="sec-sub">Track application statuses (`APPLIED` → `SELECTED`), 7-day deadline notifications, and status updates (FR9–FR11).</p>
+
+      <div class="card">
+        <div class="card-header-flex" style="flex-wrap:wrap;">
+          <div>
+            <strong style="color:var(--primary);">Profile Readiness Score</strong>
+            <div id="readinessLabel" class="sec-sub" style="margin:2px 0 0;">Complete your profile in AI Matcher to boost readiness.</div>
+          </div>
+          <span id="readinessPct" class="badge badge-teal" style="font-size:0.88rem;">0% Ready</span>
+        </div>
+        <div class="progress-track"><div id="readinessBar" class="progress-bar" style="width:0%;"></div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0; color:var(--primary);">Closing Within 7 Days (FR11)</h3>
+          <div id="deadlineAlertsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header-flex" style="margin-bottom:8px;">
+            <h3 style="margin:0; color:var(--primary);">Status Update Messages (FR11)</h3>
+            <button type="button" id="markReadBtn" class="btn btn-outline btn-sm">Mark All Read</button>
+          </div>
+          <div id="statusMessagesList"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0; color:var(--primary);">Submitted Applications (FR10)</h3>
+          <div id="appliedList"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0; color:var(--primary);">Saved Internships</h3>
+          <div id="savedList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== VIEW 4: RECRUITER PORTAL (FR13, FR14) ======================== -->
+    <section id="view-recruiter" class="view-panel">
+      <h2 class="sec-title">Recruiter Portal (FR13, FR14)</h2>
+      <p class="sec-sub">Post internships, extend deadlines, close posts, and update applicant statuses.</p>
+
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--primary);">Post New Internship (FR13)</h3>
+        <div id="recruiterFormAlert" class="alert-box alert-danger"></div>
+        <form id="newInternshipForm">
+          <div class="grid-3" style="margin-top:0;">
+            <div><label for="recTitle">Title *</label><input id="recTitle" type="text" required placeholder="e.g. Cloud Support Intern" /></div>
+            <div><label for="recCompany">Company *</label><input id="recCompany" type="text" required /></div>
+            <div><label for="recSector">Sector *</label><select id="recSector" required></select></div>
+            <div><label for="recLocation">Location *</label><input id="recLocation" type="text" required placeholder="e.g. Pune or Remote" /></div>
+            <div><label for="recSkills">Required Skills (comma-separated) *</label><input id="recSkills" type="text" required placeholder="e.g. linux, python, networking" /></div>
+            <div><label for="recEdu">Min Education *</label>
+              <select id="recEdu">
+                <option value="10th">10th</option><option value="12th">12th</option>
+                <option value="Diploma">Diploma</option><option value="UG" selected>UG</option><option value="PG">PG</option>
+              </select>
+            </div>
+            <div><label for="recStipend">Stipend *</label><input id="recStipend" type="text" required placeholder="e.g. ₹12,000/month" /></div>
+            <div><label for="recDuration">Duration *</label><input id="recDuration" type="text" required placeholder="e.g. 6 months" /></div>
+            <div><label for="recDeadline">Deadline *</label><input id="recDeadline" type="date" required /></div>
+          </div>
+          <button type="submit" class="btn btn-accent">Publish Internship</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--primary);">My Posted Internships &amp; Received Applications</h3>
+        <div id="recruiterInternshipsArea"></div>
+      </div>
+    </section>
+
+    <!-- ======================== VIEW 5: FACULTY COORDINATOR REPORT (FR15) ======================== -->
+    <section id="view-faculty" class="view-panel">
+      <h2 class="sec-title">Faculty Coordinator Activity Report (FR15)</h2>
+      <p class="sec-sub">Monitor student readiness, application counts by status, and all active internships.</p>
+      <div id="facultyReportArea"></div>
+    </section>
+
+    <!-- ======================== VIEW 6: ADMINISTRATOR PANEL (FR16) ======================== -->
+    <section id="view-admin" class="view-panel">
+      <h2 class="sec-title">Administrator Management Console (FR16)</h2>
+      <p class="sec-sub">Manage user accounts, master skills &amp; sectors, close internships, and monitor activity.</p>
+      <div id="adminPanelArea"></div>
+    </section>
+
+    <!-- ======================== VIEW 7: HOW IT WORKS & ABOUT ======================== -->
+    <section id="view-guide" class="view-panel">
+      <h2 class="sec-title">How Skill2Intern AI Works</h2>
+      <p class="sec-sub">Built for the PM Internship Scheme (Problem Statement ID 25034).</p>
+      <div class="grid-2">
+        <article class="card card-lift"><h3 style="margin-top:0; color:var(--primary);">1. Eligibility &amp; Deadline Filter</h3><p class="sec-sub" style="margin:0;">Checks <strong>10th &lt; 12th &lt; Diploma &lt; UG &lt; PG</strong> plus OPEN status and future deadlines before ranking.</p></article>
+        <article class="card card-lift"><h3 style="margin-top:0; color:var(--primary);">2. TF-IDF Vectorization</h3><p class="sec-sub" style="margin:0;">Weights internship titles, sectors, and required skills so specialized skills carry higher importance.</p></article>
+        <article class="card card-lift"><h3 style="margin-top:0; color:var(--primary);">3. Cosine Similarity Ranking</h3><p class="sec-sub" style="margin:0;">Scores every eligible opportunity against student skills, sector preference, and location.</p></article>
+        <article class="card card-lift"><h3 style="margin-top:0; color:var(--primary);">4. Skill-Gap Coach &amp; Portal Workflow</h3><p class="sec-sub" style="margin:0;">Displays green/orange chips, gap advice, Easy Apply, recruiter status updates, and faculty/admin reports.</p></article>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin-top:0; color:var(--primary);">About &amp; Team</h3>
+        <p style="margin-bottom:6px;"><strong>Lead Developer:</strong> Kanchana &bull; PM Internship Scheme (Problem Statement ID 25034)</p>
+        <p class="sec-sub" style="margin:0;">Single-file HTML5, CSS3 design system (`#1E3A8A` / `#14B8A6`), and Vanilla JavaScript supporting FR1–FR16 with localStorage persistence.</p>
+      </div>
+    </section>
+
+    <!-- ======================== VIEW 8: PORTAL REST API ======================== -->
+    <section id="view-api" class="view-panel">
+      <h2 class="sec-title">PM Internship Portal REST API Integration</h2>
+      <p class="sec-sub">Live JSON contract updated automatically from your latest recommendation run.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button id="copyApiBtn" type="button" class="btn btn-primary btn-sm">Copy Response JSON</button>
+        <button id="downloadApiBtn" type="button" class="btn btn-outline btn-sm">Download JSON</button>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3 style="margin-top:0;">Request &ndash; <code>POST /api/v1/recommend</code></h3><pre id="apiRequestPreview"></pre></div>
+        <div class="card"><h3 style="margin-top:0;">Response &ndash; <code>200 OK</code></h3><pre id="apiResponsePreview"></pre></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== AUTH MODAL (FR1: LOGIN & REGISTER) ======================== -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="card-header-flex" style="margin-bottom:12px;">
+        <h3 id="authModalTitle" style="margin:0; color:var(--primary);">Login or Register (FR1)</h3>
+        <button id="closeAuthModal" type="button" class="btn btn-outline btn-sm">&times;</button>
+      </div>
+      <div class="chip-row" style="margin-bottom:14px;">
+        <button type="button" id="tabLoginBtn" class="chip-btn active">Login</button>
+        <button type="button" id="tabRegisterBtn" class="chip-btn">Register</button>
+      </div>
+      <div id="authAlert" class="alert-box alert-danger"></div>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" required placeholder="riya@ruas.edu" />
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required placeholder="Enter password" />
+        <button type="submit" class="btn btn-accent" style="width:100%;">Login</button>
+        <div class="chip-row" style="margin-top:12px;">
+          <span class="sec-sub" style="margin:0; font-size:0.78rem;">Demo login:</span>
+          <button type="button" class="chip-btn demo-acct" data-email="riya@ruas.edu" data-pw="Pass1234">Student (S201)</button>
+          <button type="button" class="chip-btn demo-acct" data-email="anita@technova.com" data-pw="Recruit@123">Recruiter (R101)</button>
+          <button type="button" class="chip-btn demo-acct" data-email="meera@skill2intern.edu" data-pw="Faculty@123">Faculty (F301)</button>
+          <button type="button" class="chip-btn demo-acct" data-email="admin@skill2intern.edu" data-pw="Admin@123">Admin (A401)</button>
+        </div>
+      </form>
+
+      <form id="registerForm" style="display:none;">
+        <label for="regName">Full Name *</label>
+        <input id="regName" type="text" required placeholder="e.g. Arjun Mehta" />
+        <label for="regEmail">Email *</label>
+        <input id="regEmail" type="email" required placeholder="arjun@ruas.edu" />
+        <label for="regPassword">Password (8+ chars, letter &amp; digit) *</label>
+        <input id="regPassword" type="password" required />
+        <label for="regRole">Role *</label>
+        <select id="regRole">
+          <option value="student">Student / Applicant</option>
+          <option value="recruiter">Recruiter / Provider</option>
+          <option value="faculty">Faculty Coordinator</option>
+        </select>
+        <label for="regDept">Department / Course / Company *</label>
+        <input id="regDept" type="text" required placeholder="e.g. B.Tech CSE" />
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================== EASY APPLY MODAL (FR9) ======================== -->
+  <div id="applyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="applyModalTitle">
+    <div class="modal-card">
+      <div class="card-header-flex" style="margin-bottom:10px;">
+        <div>
+          <div id="applyModalMeta" class="sec-sub" style="margin:0; font-size:0.8rem;"></div>
+          <h3 id="applyModalTitle" style="margin:2px 0 0; color:var(--primary);">Easy Apply</h3>
+        </div>
+        <button id="closeApplyModal" type="button" class="btn btn-outline btn-sm">&times;</button>
+      </div>
+      <form id="easyApplyForm">
+        <input id="applyInternshipId" type="hidden" />
+        <label for="applyName">Applicant Name *</label>
+        <input id="applyName" type="text" required />
+        <label for="applyNote">Why are you a good fit?</label>
+        <textarea id="applyNote" rows="3" placeholder="Mention your relevant skills or mini-projects..."></textarea>
+        <label for="applyLink">Portfolio / GitHub Link (optional)</label>
+        <input id="applyLink" type="url" placeholder="https://github.com/username" />
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" id="cancelApplyBtn" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-accent btn-sm">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       JAVASCRIPT ENGINE: STORE, AUTH, ALL FR1–FR16 LOGIC, TF-IDF & UI
+       ========================================================================= -->
+  <script>
+    // 1. Constants & Status State Machine
+    const EDU_RANK = { "10th": 1, "12th": 2, "Diploma": 3, "UG": 4, "PG": 5 };
+    const APP_STATUSES = ["APPLIED", "UNDER_REVIEW", "SHORTLISTED", "SELECTED", "REJECTED"];
+    const APP_TRANSITIONS = {
+      APPLIED: ["UNDER_REVIEW", "REJECTED"],
+      UNDER_REVIEW: ["SHORTLISTED", "REJECTED"],
+      SHORTLISTED: ["SELECTED", "REJECTED"],
+      SELECTED: [],
+      REJECTED: []
+    };
+
+    const SKILL_GUIDES = {
+      "python": "Practice loops, functions, and build 2 small automation scripts.",
+      "sql": "Learn SELECT, JOIN, and GROUP BY queries on a sample table.",
+      "excel": "Master VLOOKUP/XLOOKUP, Pivot Tables, and charts.",
+      "power bi": "Build one interactive KPI dashboard from a CSV dataset.",
+      "html": "Create a semantic page with accessible form controls.",
+      "css": "Practice Flexbox, Grid, and responsive breakpoints.",
+      "javascript": "Practice DOM events, array methods, and JSON.",
+      "git": "Learn init, commit, branch, and push workflows.",
+      "machine learning": "Train a classifier on a sample dataset with scikit-learn.",
+      "autocad": "Create a dimensioned 2D engineering drawing.",
+      "tally": "Practice GST ledger entries and trial balances."
+    };
+
+    function getGapAdvice(skill) {
+      return SKILL_GUIDES[skill.toLowerCase()] || `Complete a 2-hour hands-on mini-project practicing ${skill}.`;
+    }
+
+    function formatIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysIso(baseIso, days) {
+      const d = new Date(baseIso + "T00:00:00");
+      d.setDate(d.getDate() + days);
+      return formatIsoDate(d);
+    }
+
+    // Synchronous salted hash (NFR2: passwords are never stored in plaintext)
+    function hashPasswordSync(password, salt) {
+      const str = `${salt}:${password}`;
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      for (let round = 0; round < 64; round++) {
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i) ^ round;
+          h1 = Math.imul(h1 ^ ch, 0x01000193);
+          h2 = Math.imul(h2 ^ (ch + 17), 0x85ebca6b);
+        }
+      }
+      return "s2i$" + (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    function makeSeedCatalog(todayIso) {
+      const d = (offset) => addDaysIso(todayIso, offset);
+      const raw = [
+        { id: "PMI-101", title: "Junior Python Developer Intern", company: "TechNova Digital", sector: "IT & Software", requiredSkills: ["python", "git", "sql", "rest api"], location: "Bengaluru", stipend: "₹12,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R101", deadline: d(10) },
+        { id: "PMI-102", title: "Data Analytics Intern", company: "AnalyticsBharat Ltd", sector: "Data & AI", requiredSkills: ["python", "sql", "excel", "power bi"], location: "Bengaluru", stipend: "₹14,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R102", deadline: d(5) },
+        { id: "PMI-103", title: "Frontend Web Development Intern", company: "PixelCraft Solutions", sector: "IT & Software", requiredSkills: ["html", "css", "javascript", "responsive design"], location: "Hyderabad", stipend: "₹10,000/month", duration: "4 months", minEducation: "Diploma", recruiterId: "R101", deadline: d(18) },
+        { id: "PMI-104", title: "Machine Learning Trainee", company: "DeepSense AI Labs", sector: "Data & AI", requiredSkills: ["python", "machine learning", "pandas", "statistics"], location: "Bengaluru", stipend: "₹15,000/month", duration: "6 months", minEducation: "PG", recruiterId: "R102", deadline: d(12) },
+        { id: "PMI-105", title: "Cloud & Linux Support Intern", company: "CloudGrid India", sector: "IT & Software", requiredSkills: ["linux", "networking", "bash", "aws"], location: "Pune", stipend: "₹11,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R101", deadline: d(15) },
+        { id: "PMI-106", title: "Cybersecurity Analyst Intern", company: "ShieldNet Systems", sector: "IT & Software", requiredSkills: ["networking", "linux", "python", "security"], location: "Remote", stipend: "₹13,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R102", deadline: d(3) },
+        { id: "PMI-107", title: "IT Helpdesk & Hardware Intern", company: "CivicTech Services", sector: "IT & Software", requiredSkills: ["troubleshooting", "windows", "networking", "communication"], location: "Delhi", stipend: "₹7,500/month", duration: "3 months", minEducation: "12th", recruiterId: "R101", deadline: d(20) },
+        { id: "PMI-108", title: "Mobile App UI/UX Intern", company: "DesignOrbit Studio", sector: "Media & Design", requiredSkills: ["figma", "ui design", "wireframing", "prototyping"], location: "Remote", stipend: "₹10,000/month", duration: "4 months", minEducation: "UG", recruiterId: "R101", deadline: d(14) },
+        { id: "PMI-109", title: "Graphic Design & Content Intern", company: "BrightMedia Hub", sector: "Media & Design", requiredSkills: ["canva", "photoshop", "social media", "communication"], location: "Mumbai", stipend: "₹8,000/month", duration: "3 months", minEducation: "12th", recruiterId: "R101", deadline: d(16) },
+        { id: "PMI-110", title: "Digital Marketing Intern", company: "GrowthPulse India", sector: "Media & Design", requiredSkills: ["seo", "social media", "content writing", "excel"], location: "Remote", stipend: "₹8,500/month", duration: "3 months", minEducation: "UG", recruiterId: "R102", deadline: d(9) },
+        { id: "PMI-111", title: "Accounts & Tally Intern", company: "FinTrust Advisory", sector: "Finance & Banking", requiredSkills: ["tally", "excel", "accounting", "gst"], location: "Mumbai", stipend: "₹9,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R101", deadline: d(21) },
+        { id: "PMI-112", title: "Financial Research Analyst Intern", company: "Bharati Capital", sector: "Finance & Banking", requiredSkills: ["excel", "financial modeling", "sql", "statistics"], location: "Mumbai", stipend: "₹14,000/month", duration: "6 months", minEducation: "PG", recruiterId: "R102", deadline: d(11) },
+        { id: "PMI-113", title: "Banking Operations Assistant Intern", company: "Janata FinServe", sector: "Finance & Banking", requiredSkills: ["customer service", "excel", "ms office", "communication"], location: "Chennai", stipend: "₹7,500/month", duration: "3 months", minEducation: "12th", recruiterId: "R101", deadline: d(19) },
+        { id: "PMI-114", title: "CAD Design Engineering Intern", company: "AutoMech Industries", sector: "Manufacturing & Core", requiredSkills: ["autocad", "solidworks", "engineering drawing", "manufacturing"], location: "Pune", stipend: "₹10,500/month", duration: "6 months", minEducation: "Diploma", recruiterId: "R101", deadline: d(6) },
+        { id: "PMI-115", title: "CNC & Shop Floor Trainee", company: "Bharat Precision Works", sector: "Manufacturing & Core", requiredSkills: ["cnc", "quality check", "measurement", "safety"], location: "Coimbatore", stipend: "₹8,000/month", duration: "6 months", minEducation: "10th", recruiterId: "R102", deadline: d(25) },
+        { id: "PMI-116", title: "Electrical Maintenance Intern", company: "PowerLine Infra", sector: "Manufacturing & Core", requiredSkills: ["wiring", "multimeter", "plc", "safety"], location: "Ahmedabad", stipend: "₹9,000/month", duration: "6 months", minEducation: "Diploma", recruiterId: "R101", deadline: d(17) },
+        { id: "PMI-117", title: "Quality Assurance & Testing Intern", company: "MekWorks Auto", sector: "Manufacturing & Core", requiredSkills: ["quality check", "excel", "root cause analysis", "documentation"], location: "Chennai", stipend: "₹10,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R102", deadline: d(22) },
+        { id: "PMI-118", title: "Solar PV Installation Intern", company: "SuryaGrid Renewables", sector: "Green Energy & EV", requiredSkills: ["solar pv", "electrical", "safety", "site survey"], location: "Jaipur", stipend: "₹9,500/month", duration: "4 months", minEducation: "Diploma", recruiterId: "R101", deadline: d(13) },
+        { id: "PMI-119", title: "EV Battery Diagnostics Intern", company: "VoltDrive Mobility", sector: "Green Energy & EV", requiredSkills: ["battery testing", "matlab", "python", "electronics"], location: "Bengaluru", stipend: "₹13,500/month", duration: "6 months", minEducation: "UG", recruiterId: "R102", deadline: d(14) },
+        { id: "PMI-120", title: "Sustainability & ESG Data Intern", company: "GreenMetric Consulting", sector: "Green Energy & EV", requiredSkills: ["excel", "data analysis", "reporting", "python"], location: "Remote", stipend: "₹12,000/month", duration: "4 months", minEducation: "PG", recruiterId: "R102", deadline: d(15) },
+        { id: "PMI-121", title: "Clinical Data Coordinator Intern", company: "MedCare Diagnostics", sector: "Healthcare & Pharma", requiredSkills: ["excel", "data entry", "medical terminology", "documentation"], location: "Hyderabad", stipend: "₹10,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R101", deadline: d(18) },
+        { id: "PMI-122", title: "Pharma Quality Control Intern", company: "BioLife Formulations", sector: "Healthcare & Pharma", requiredSkills: ["lab testing", "documentation", "chemistry", "safety"], location: "Ahmedabad", stipend: "₹11,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R102", deadline: d(20) },
+        { id: "PMI-123", title: "Hospital Front-Desk & Billing Intern", company: "Arogya Health Centre", sector: "Healthcare & Pharma", requiredSkills: ["ms office", "communication", "billing", "customer service"], location: "Kochi", stipend: "₹7,000/month", duration: "3 months", minEducation: "12th", recruiterId: "R101", deadline: d(19) },
+        { id: "PMI-124", title: "Biomedical Equipment Intern", company: "CareTech Devices", sector: "Healthcare & Pharma", requiredSkills: ["electronics", "troubleshooting", "calibration", "documentation"], location: "Delhi", stipend: "₹10,000/month", duration: "6 months", minEducation: "Diploma", recruiterId: "R102", deadline: d(23) },
+        { id: "PMI-125", title: "Supply Chain & Logistics Intern", company: "SwiftHaul Logistics", sector: "Retail & Operations", requiredSkills: ["excel", "inventory", "sql", "operations"], location: "Delhi", stipend: "₹10,500/month", duration: "4 months", minEducation: "UG", recruiterId: "R101", deadline: d(12) },
+        { id: "PMI-126", title: "Retail Store Operations Trainee", company: "VMart MartChain", sector: "Retail & Operations", requiredSkills: ["inventory", "billing", "customer service", "communication"], location: "Lucknow", stipend: "₹6,500/month", duration: "3 months", minEducation: "10th", recruiterId: "R102", deadline: d(27) },
+        { id: "PMI-127", title: "Warehouse Dispatch & Barcode Intern", company: "QuickCart Fulfilment", sector: "Retail & Operations", requiredSkills: ["inventory", "ms office", "data entry", "teamwork"], location: "Pune", stipend: "₹7,500/month", duration: "3 months", minEducation: "12th", recruiterId: "R101", deadline: d(24) },
+        { id: "PMI-128", title: "Agri-Tech Soil & Drone Data Intern", company: "KisanSmart Technologies", sector: "Agriculture & Rural", requiredSkills: ["data analysis", "gis", "excel", "field survey"], location: "Nagpur", stipend: "₹10,000/month", duration: "4 months", minEducation: "UG", recruiterId: "R102", deadline: d(17) },
+        { id: "PMI-129", title: "Rural Dairy & Cold-Chain Trainee", company: "GraminAgro Co-op", sector: "Agriculture & Rural", requiredSkills: ["quality check", "record keeping", "teamwork", "safety"], location: "Anand", stipend: "₹6,800/month", duration: "3 months", minEducation: "10th", recruiterId: "R101", deadline: d(28) },
+        { id: "PMI-130", title: "Food Processing & Packaging Intern", company: "HarvestPure Foods", sector: "Agriculture & Rural", requiredSkills: ["food safety", "quality check", "documentation", "inventory"], location: "Indore", stipend: "₹9,000/month", duration: "4 months", minEducation: "Diploma", recruiterId: "R102", deadline: d(22) },
+        { id: "PMI-131", title: "Full-Stack JavaScript Intern", company: "NextWave WebTech", sector: "IT & Software", requiredSkills: ["html", "css", "javascript", "node.js", "sql"], location: "Remote", stipend: "₹13,000/month", duration: "6 months", minEducation: "UG", recruiterId: "R101", deadline: d(4) },
+        { id: "PMI-132", title: "NLP & GenAI Research Intern", company: "IndicMind AI", sector: "Data & AI", requiredSkills: ["python", "nlp", "machine learning", "sql"], location: "Hyderabad", stipend: "₹15,000/month", duration: "6 months", minEducation: "PG", recruiterId: "R102", deadline: d(16) }
+      ];
+      return raw.map((item) => ({ ...item, status: "OPEN", eligibility: `Minimum ${item.minEducation} pass` }));
+    }
+
+    // 2. Client-Side Store (with localStorage persistence + safe in-memory fallback)
+    const STORAGE_KEY = "skill2intern_v2_db";
+
+    function createSeedDatabase(todayIsoOverride) {
+      const todayIso = todayIsoOverride || formatIsoDate(new Date());
+      const internships = makeSeedCatalog(todayIso);
+      const skills = Array.from(new Set(internships.flatMap((i) => i.requiredSkills))).sort();
+      const sectors = Array.from(new Set(internships.map((i) => i.sector)));
+
+      const makeUser = (id, name, email, pw, role, dept, extra = {}) => ({
+        id,
+        name,
+        email,
+        role,
+        dept,
+        salt: id.toLowerCase(),
+        passwordHash: hashPasswordSync(pw, id.toLowerCase()),
+        education: extra.education || "UG",
+        skills: extra.skills || [],
+        preferredSector: extra.preferredSector || "",
+        location: extra.location || "",
+        savedIds: extra.savedIds || [],
+        active: true
+      });
+
+      return {
+        todayOverride: todayIsoOverride || null,
+        sessionUserId: null,
+        nextId: { S: 202, R: 103, F: 302, A: 402, I: 133, AP: 2 },
+        skills,
+        sectors,
+        users: [
+          makeUser("A401", "System Admin", "admin@skill2intern.edu", "Admin@123", "admin", "Administration"),
+          makeUser("F301", "Dr Meera Nair", "meera@skill2intern.edu", "Faculty@123", "faculty", "Computer Science"),
+          makeUser("R101", "Anita Rao", "anita@technova.com", "Recruit@123", "recruiter", "TechNova Digital"),
+          makeUser("R102", "Vikram Shah", "vikram@dataworks.com", "Recruit@456", "recruiter", "AnalyticsBharat Ltd"),
+          makeUser("S201", "Riya Sharma", "riya@ruas.edu", "Pass1234", "student", "B.Tech CSE (AIML)", {
+            education: "UG",
+            skills: ["python", "sql", "excel"],
+            preferredSector: "Data & AI",
+            location: "Bengaluru",
+            savedIds: ["PMI-102"]
+          })
+        ],
+        internships,
+        applications: [
+          { id: "AP1", studentId: "S201", internshipId: "PMI-101", status: "UNDER_REVIEW", matchPercent: 58, appliedOn: todayIso, note: "Built 2 Python & SQL lab projects.", link: "" }
+        ],
+        notifications: [
+          { id: 1, userId: "S201", message: "Your application AP1 for 'Junior Python Developer Intern' is now UNDER_REVIEW", isRead: false, createdAt: todayIso }
+        ]
+      };
+    }
+
+    function loadDatabase(todayIsoOverride) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createSeedDatabase(todayIsoOverride);
+    }
+
+    let DB = loadDatabase();
+    function saveDatabase() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); } catch (e) {}
+    }
+
+    function getTodayIso(db = DB) {
+      return db.todayOverride || formatIsoDate(new Date());
+    }
+
+    function allocateId(db, prefix) {
+      const n = db.nextId[prefix];
+      db.nextId[prefix] = n + 1;
+      return `${prefix}${n}`;
+    }
+
+    function requireActor(db, uid, ...roles) {
+      const user = db.users.find((u) => u.id === uid);
+      if (!user) throw new Error("Please log in to perform this action.");
+      if (!user.active) throw new Error("Account is deactivated.");
+      if (roles.length && !roles.includes(user.role)) throw new Error("You are not authorized for this action.");
+      return user;
+    }
+
+    // 3. Business Operations (FR1–FR16)
+    function registerUser(db, { name, email, password, role, dept }) {
+      const cleanName = String(name || "").trim();
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const cleanDept = String(dept || "").trim();
+      const cleanRole = String(role || "").trim().toLowerCase();
+
+      if (!/^[A-Za-z][A-Za-z.' -]{0,49}$/.test(cleanName)) throw new Error("Invalid name");
+      if (!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(cleanEmail)) throw new Error("Invalid email address");
+      if (!password || password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+        throw new Error("Password must have at least 8 characters with a letter and a digit");
+      }
+      if (!["student", "recruiter", "faculty"].includes(cleanRole)) throw new Error("Role must be student, recruiter, or faculty");
+      if (!cleanDept) throw new Error("Department / Company cannot be empty");
+      if (db.users.some((u) => u.email === cleanEmail)) throw new Error("Email already registered");
+
+      const prefixMap = { student: "S", recruiter: "R", faculty: "F" };
+      const uid = allocateId(db, prefixMap[cleanRole]);
+      const salt = uid.toLowerCase();
+      db.users.push({
+        id: uid, name: cleanName, email: cleanEmail, role: cleanRole, dept: cleanDept,
+        salt, passwordHash: hashPasswordSync(password, salt),
+        education: "UG", skills: [], preferredSector: "", location: "", savedIds: [], active: true
+      });
+      return uid;
+    }
+
+    function loginUser(db, email, password) {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const user = db.users.find((u) => u.email === cleanEmail);
+      if (!user || hashPasswordSync(String(password || ""), user.salt) !== user.passwordHash) {
+        throw new Error("Invalid email or password");
+      }
+      if (!user.active) throw new Error("Account is deactivated");
+      db.sessionUserId = user.id;
+      return user;
+    }
+
+    function updateStudentProfile(db, uid, { name, dept, education, skills, preferredSector, location }) {
+      const user = requireActor(db, uid, "student");
+      if (!/^[A-Za-z][A-Za-z.' -]{0,49}$/.test(String(name || "").trim())) throw new Error("Invalid name");
+      if (!EDU_RANK[education]) throw new Error("Invalid education level");
+      const cleanedSkills = Array.from(new Set(skills.map((s) => s.toLowerCase().trim()).filter(Boolean)));
+      if (cleanedSkills.length === 0) throw new Error("Enter at least one skill");
+      user.name = name.trim();
+      user.dept = String(dept || user.dept).trim();
+      user.education = education;
+      user.skills = cleanedSkills;
+      user.preferredSector = preferredSector || "";
+      user.location = String(location || "").trim();
+      cleanedSkills.forEach((sk) => { if (!db.skills.includes(sk)) db.skills.push(sk); });
+      return user;
+    }
+
+    // 4. TF-IDF + Cosine Similarity Engine
+    function tokenize(text) {
+      return String(text || "").toLowerCase().replace(/[^a-z0-9+#.\s]/g, " ").split(/\s+/).filter((t) => t.length > 0);
+    }
+
+    function termFrequency(tokens) {
+      const counts = {}, tf = {}, total = tokens.length || 1;
+      tokens.forEach((t) => { counts[t] = (counts[t] || 0) + 1; });
+      Object.keys(counts).forEach((t) => { tf[t] = counts[t] / total; });
+      return tf;
+    }
+
+    function buildIdf(docsTokens) {
+      const df = {}, idf = {}, N = docsTokens.length;
+      docsTokens.forEach((tokens) => { new Set(tokens).forEach((t) => { df[t] = (df[t] || 0) + 1; }); });
+      Object.keys(df).forEach((t) => { idf[t] = Math.log((N + 1) / (df[t] + 1)) + 1; });
+      return idf;
+    }
+
+    function toTfIdfVector(tokens, idf) {
+      const tf = termFrequency(tokens), vec = {};
+      Object.keys(tf).forEach((t) => { vec[t] = tf[t] * (idf[t] !== undefined ? idf[t] : 1); });
+      return vec;
+    }
+
+    function cosineSimilarity(vecA, vecB) {
+      let dot = 0, normA = 0, normB = 0;
+      Object.keys(vecA).forEach((k) => { normA += vecA[k] * vecA[k]; if (vecB[k]) dot += vecA[k] * vecB[k]; });
+      Object.keys(vecB).forEach((k) => { normB += vecB[k] * vecB[k]; });
+      return normA === 0 || normB === 0 ? 0 : dot / (Math.sqrt(normA) * Math.sqrt(normB));
+    }
+
+    function recommendInternships(db, profile) {
+      const todayIso = getTodayIso(db);
+      const studentRank = EDU_RANK[profile.education] || 0;
+      const eligible = db.internships.filter((item) => {
+        if (item.status !== "OPEN" || item.deadline < todayIso) return false;
+        if (studentRank < EDU_RANK[item.minEducation]) return false;
+        if (profile.deadlineBefore && item.deadline > profile.deadlineBefore) return false;
+        return true;
+      });
+      if (eligible.length === 0) return { eligibleCount: 0, matches: [] };
+
+      const docTokensList = eligible.map((item) => tokenize([item.title, item.sector, item.requiredSkills.join(" ")].join(" ")));
+      const idf = buildIdf(docTokensList);
+      const studentSkills = profile.skills.map((s) => s.toLowerCase().trim()).filter(Boolean);
+      const queryVec = toTfIdfVector(tokenize([studentSkills.join(" "), profile.sector || ""].join(" ")), idf);
+
+      const scored = eligible.map((item, idx) => {
+        const cosSim = cosineSimilarity(queryVec, toTfIdfVector(docTokensList[idx], idf));
+        const matchedSkills = item.requiredSkills.filter((req) => studentSkills.some((st) => st === req || req.includes(st) || st.includes(req)));
+        const missingSkills = item.requiredSkills.filter((req) => !matchedSkills.includes(req));
+        const skillRatio = item.requiredSkills.length ? matchedSkills.length / item.requiredSkills.length : 0;
+        const sectorMatch = !profile.sector || item.sector.toLowerCase() === profile.sector.toLowerCase();
+        const locationMatch = profile.location && item.location.toLowerCase().includes(profile.location.toLowerCase());
+
+        const rawRel = cosSim * 0.65 + skillRatio * 0.35;
+        if (rawRel === 0) return null;
+
+        let score = rawRel * 90;
+        if (profile.sector && sectorMatch) score += 7;
+        if (locationMatch) score += 8;
+        const matchPercent = Math.min(99, Math.max(10, Math.round(score)));
+
+        const reasons = [`Eligible (${profile.education} >= ${item.minEducation})`];
+        if (matchedSkills.length > 0) reasons.push(`Matches ${matchedSkills.length}/${item.requiredSkills.length} skills (${matchedSkills.join(", ")})`);
+        else reasons.push(`Keyword match in ${item.sector}`);
+        if (profile.sector && sectorMatch) reasons.push(`Aligns with ${item.sector}`);
+        if (locationMatch) reasons.push(`Location match (${item.location})`);
+
+        return { ...item, cosineScore: Number(cosSim.toFixed(3)), matchPercent, matchedSkills, missingSkills, whyMatches: reasons.join(" • ") };
+      }).filter(Boolean);
+
+      scored.sort((a, b) => b.matchPercent - a.matchPercent || b.cosineScore - a.cosineScore);
+      return { eligibleCount: eligible.length, matches: scored.slice(0, profile.topK || 5) };
+    }
+
+    function applyToInternship(db, uid, iid, { note = "", link = "", matchPercent = 0 } = {}) {
+      const user = requireActor(db, uid, "student");
+      const todayIso = getTodayIso(db);
+      const item = db.internships.find((i) => i.id === iid);
+      if (!item) throw new Error("Internship not found");
+      if (item.status !== "OPEN") throw new Error("Internship is closed");
+      if (item.deadline < todayIso) throw new Error("Application deadline has passed");
+      if (db.applications.some((a) => a.studentId === uid && a.internshipId === iid)) {
+        throw new Error("You have already applied for this internship");
+      }
+      const apid = allocateId(db, "AP");
+      db.applications.push({ id: apid, studentId: uid, internshipId: iid, status: "APPLIED", matchPercent, appliedOn: todayIso, note, link });
+      return apid;
+    }
+
+    function getDeadlineNotifications(db, uid, days = 7) {
+      requireActor(db, uid, "student");
+      const todayIso = getTodayIso(db);
+      const limitIso = addDaysIso(todayIso, days);
+      const appliedIds = new Set(db.applications.filter((a) => a.studentId === uid).map((a) => a.internshipId));
+      return db.internships
+        .filter((i) => i.status === "OPEN" && i.deadline >= todayIso && i.deadline <= limitIso && !appliedIds.has(i.id))
+        .map((i) => {
+          const diff = Math.round((new Date(i.deadline + "T00:00:00") - new Date(todayIso + "T00:00:00")) / 86400000);
+          return { ...i, daysLeft: diff };
+        })
+        .sort((a, b) => a.daysLeft - b.daysLeft);
+    }
+
+    function addInternshipPost(db, rid, payload) {
+      requireActor(db, rid, "recruiter");
+      const todayIso = getTodayIso(db);
+      const title = String(payload.title || "").trim();
+      const company = String(payload.company || "").trim();
+      const sector = String(payload.sector || "").trim();
+      const location = String(payload.location || "").trim();
+      const stipend = String(payload.stipend || "").trim();
+      const duration = String(payload.duration || "").trim();
+      const deadline = String(payload.deadline || "").trim();
+      const minEducation = payload.minEducation || "UG";
+      const skills = (payload.requiredSkills || []).map((s) => s.toLowerCase().trim()).filter(Boolean);
+
+      if (!title || !company || !location || !stipend || !duration) throw new Error("All internship fields are required");
+      if (!db.sectors.includes(sector)) throw new Error("Unknown sector");
+      if (skills.length === 0) throw new Error("Enter at least one required skill");
+      if (!deadline || deadline < todayIso) throw new Error("Deadline cannot be in the past");
+
+      const iid = `PMI-${allocateId(db, "I").slice(1)}`;
+      db.internships.push({
+        id: iid, title, company, sector, requiredSkills: skills, location, stipend, duration,
+        minEducation, recruiterId: rid, deadline, status: "OPEN", eligibility: `Minimum ${minEducation} pass`
+      });
+      skills.forEach((s) => { if (!db.skills.includes(s)) db.skills.push(s); });
+      return iid;
+    }
+
+    function extendDeadline(db, rid, iid, newDeadline) {
+      requireActor(db, rid, "recruiter");
+      const item = db.internships.find((i) => i.id === iid);
+      if (!item) throw new Error("Internship not found");
+      if (item.recruiterId !== rid) throw new Error("This internship belongs to another recruiter");
+      if (item.status !== "OPEN") throw new Error("Internship is closed");
+      if (!newDeadline || newDeadline < getTodayIso(db)) throw new Error("Deadline cannot be in the past");
+      item.deadline = newDeadline;
+      return newDeadline;
+    }
+
+    function closeInternshipPost(db, uid, iid) {
+      const user = requireActor(db, uid, "recruiter", "admin");
+      const item = db.internships.find((i) => i.id === iid);
+      if (!item) throw new Error("Internship not found");
+      if (user.role === "recruiter" && item.recruiterId !== uid) throw new Error("This internship belongs to another recruiter");
+      if (item.status === "CLOSED") throw new Error("Internship already closed");
+      item.status = "CLOSED";
+    }
+
+    function updateAppStatus(db, rid, apid, newStatus) {
+      requireActor(db, rid, "recruiter");
+      const app = db.applications.find((a) => a.id === apid);
+      if (!app) throw new Error("Application not found");
+      const item = db.internships.find((i) => i.id === app.internshipId);
+      if (item.recruiterId !== rid) throw new Error("This application belongs to another recruiter");
+      if (!APP_STATUSES.includes(newStatus)) throw new Error("Invalid status");
+      if (!APP_TRANSITIONS[app.status].includes(newStatus)) {
+        throw new Error(`Cannot change status from ${app.status} to ${newStatus}`);
+      }
+      app.status = newStatus;
+      db.notifications.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        userId: app.studentId,
+        message: `Your application ${apid} for '${item.title}' is now ${newStatus}`,
+        isRead: false,
+        createdAt: getTodayIso(db)
+      });
+      return newStatus;
+    }
+
+    function getActivityReport(db, uid) {
+      requireActor(db, uid, "faculty", "admin");
+      const todayIso = getTodayIso(db);
+      const byStatus = {};
+      APP_STATUSES.forEach((s) => { byStatus[s] = 0; });
+      db.applications.forEach((a) => { byStatus[a.status] = (byStatus[a.status] || 0) + 1; });
+
+      const students = db.users.filter((u) => u.role === "student").map((s) => ({
+        id: s.id, name: s.name, dept: s.dept, education: s.education,
+        skillCount: s.skills.length,
+        appCount: db.applications.filter((a) => a.studentId === s.id).length,
+        active: s.active
+      }));
+
+      return {
+        studentsCount: students.length,
+        recruitersCount: db.users.filter((u) => u.role === "recruiter").length,
+        internshipsCount: db.internships.length,
+        openCount: db.internships.filter((i) => i.status === "OPEN" && i.deadline >= todayIso).length,
+        closedCount: db.internships.filter((i) => i.status === "CLOSED").length,
+        applicationsCount: db.applications.length,
+        byStatus,
+        students
+      };
+    }
+
+    function toggleUserActive(db, adminId, targetId) {
+      requireActor(db, adminId, "admin");
+      if (adminId === targetId) throw new Error("Administrator cannot deactivate own account");
+      const target = db.users.find((u) => u.id === targetId);
+      if (!target) throw new Error("User not found");
+      target.active = !target.active;
+      return target.active;
+    }
+
+    function addMasterItem(db, adminId, kind, value) {
+      requireActor(db, adminId, "admin");
+      const v = String(value || "").trim();
+      const norm = kind === "skill" ? v.toLowerCase() : v;
+      if (!norm) throw new Error("Value cannot be empty");
+      const arr = kind === "skill" ? db.skills : db.sectors;
+      if (arr.some((x) => x.toLowerCase() === norm.toLowerCase())) throw new Error("Already exists");
+      arr.push(norm);
+      return norm;
+    }
+
+    function parseUserPrompt(text, db = DB) {
+      const raw = String(text || "").trim();
+      const lower = raw.toLowerCase();
+      let name = "";
+      const m = raw.match(/(?:i am|i'm|my name is)\s+([A-Za-z][A-Za-z\s]{1,25}?)(?:,|\.|student|with|knowing|from|in|looking|$)/i);
+      if (m && !/^(a|an|the|ug|pg|10th|12th|diploma)$/i.test(m[1].trim())) name = m[1].trim();
+
+      let education = "";
+      if (/\b(pg|postgraduate|m\.?tech|m\.?sc|mca|mba|masters?)\b/i.test(lower)) education = "PG";
+      else if (/\b(ug|undergraduate|b\.?tech|b\.?e|b\.?sc|bca|b\.?com|ba|bachelor)\b/i.test(lower)) education = "UG";
+      else if (/\b(diploma|iti|polytechnic)\b/i.test(lower)) education = "Diploma";
+      else if (/\b(12th|12|hsc|puc|intermediate)\b/i.test(lower)) education = "12th";
+      else if (/\b(10th|10|sslc|matric)\b/i.test(lower)) education = "10th";
+
+      const skills = db.skills.filter((sk) => {
+        const esc = sk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`(^|[^a-z0-9])${esc}([^a-z0-9]|$)`, "i").test(lower);
+      });
+      if (/\bjs\b/i.test(lower) && !skills.includes("javascript")) skills.push("javascript");
+      if (/\bml\b/i.test(lower) && !skills.includes("machine learning")) skills.push("machine learning");
+
+      let sector = "";
+      const sectorRules = [
+        ["Data & AI", /\b(data\s*&?\s*ai|analytics|machine learning|nlp|genai|ai)\b/i],
+        ["IT & Software", /\b(it|software|web|python|cloud|cyber|developer|full-stack|frontend)\b/i],
+        ["Finance & Banking", /\b(finance|banking|tally|accounting|gst|capital)\b/i],
+        ["Manufacturing & Core", /\b(manufacturing|cad|autocad|solidworks|cnc|mechanical|electrical|plc)\b/i],
+        ["Healthcare & Pharma", /\b(health|healthcare|pharma|hospital|clinical|biomedical)\b/i],
+        ["Green Energy & EV", /\b(green|energy|solar|ev|battery|sustainability|esg)\b/i],
+        ["Media & Design", /\b(media|design|ui|ux|figma|graphic|marketing|seo)\b/i],
+        ["Retail & Operations", /\b(retail|operations|logistics|supply chain|warehouse|store)\b/i],
+        ["Agriculture & Rural", /\b(agri|agriculture|rural|dairy|food|farming)\b/i]
+      ];
+      for (const [secName, regex] of sectorRules) {
+        if (regex.test(lower)) { sector = secName; break; }
+      }
+
+      let location = "";
+      for (const loc of Array.from(new Set(db.internships.map((i) => i.location)))) {
+        if (lower.includes(loc.toLowerCase())) { location = loc; break; }
+      }
+      if (!location && /\bbangalore\b/i.test(lower)) location = "Bengaluru";
+      return { name, education, skills, sector, location };
+    }
+
+    // 5. DOM Controller & View Rendering
+    const UI = { matches: [], filteredMatches: [], selectedId: null, lastProfile: null, lastEligibleCount: 0 };
+
+    function currentUser() {
+      return DB.users.find((u) => u.id === DB.sessionUserId) || null;
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      stack.appendChild(t);
+      setTimeout(() => t.remove(), 3200);
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn");
+      if (!btn || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const circle = document.createElement("span");
+      const d = Math.max(btn.clientWidth, btn.clientHeight);
+      const rect = btn.getBoundingClientRect();
+      circle.className = "ripple-dot";
+      circle.style.width = circle.style.height = d + "px";
+      circle.style.left = (e.clientX - rect.left - d / 2) + "px";
+      circle.style.top = (e.clientY - rect.top - d / 2) + "px";
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 550);
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view-panel").forEach((p) => p.classList.remove("active"));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add("active");
+      document.querySelectorAll("[data-nav]").forEach((el) => {
+        if (el.classList.contains("nav-tab") || el.classList.contains("bottom-nav-btn")) {
+          el.classList.toggle("active", el.getAttribute("data-nav") === viewName);
+        }
+      });
+      if (viewName === "tracker") renderTracker();
+      if (viewName === "recruiter") renderRecruiterPortal();
+      if (viewName === "faculty") renderFacultyPortal();
+      if (viewName === "admin") renderAdminPortal();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        switchView(el.getAttribute("data-nav"));
+      });
+    });
+
+    // Sync dropdowns & datalists with Master Skills/Sectors
+    function syncMasterSelects() {
+      const sectorOptions = `<option value="">Any Sector</option>` + DB.sectors.map((s) => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("sectorInput").innerHTML = sectorOptions;
+      document.getElementById("recSector").innerHTML = DB.sectors.map((s) => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("masterSkillsList").innerHTML = DB.skills.map((s) => `<option value="${s}">`).join("");
+      document.getElementById("homeCatalogueCount").textContent = DB.internships.length;
+    }
+
+    function syncSessionUI() {
+      const user = currentUser();
+      const chip = document.getElementById("currentUserChip");
+      const openAuth = document.getElementById("openAuthBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      document.querySelectorAll(".role-tab").forEach((t) => {
+        t.style.display = user && t.getAttribute("data-role") === user.role ? "inline-flex" : "none";
+      });
+
+      if (user) {
+        chip.textContent = `${user.id} · ${user.name} (${user.role})`;
+        openAuth.style.display = "none";
+        logoutBtn.style.display = "inline-flex";
+        if (user.role === "student") {
+          document.getElementById("studentName").value = user.name;
+          document.getElementById("studentDept").value = user.dept;
+          document.getElementById("educationLevel").value = user.education || "UG";
+          document.getElementById("skillsInput").value = (user.skills || []).join(", ");
+          document.getElementById("sectorInput").value = user.preferredSector || "";
+          document.getElementById("locationInput").value = user.location || "";
+        }
+        if (user.role === "recruiter") {
+          document.getElementById("recCompany").value = user.dept;
+        }
+      } else {
+        chip.textContent = "Guest";
+        openAuth.style.display = "inline-flex";
+        logoutBtn.style.display = "none";
+      }
+      updateTrackerBadge();
+    }
+
+    function updateTrackerBadge() {
+      const user = currentUser();
+      if (!user || user.role !== "student") {
+        document.getElementById("trackerBadge").textContent = "0";
+        return;
+      }
+      const apps = DB.applications.filter((a) => a.studentId === user.id);
+      const alerts = getDeadlineNotifications(DB, user.id, 7);
+      const unread = DB.notifications.filter((n) => n.userId === user.id && !n.isRead).length;
+      document.getElementById("trackerBadge").textContent = apps.length + alerts.length + unread;
+
+      let score = 0;
+      if (user.name) score += 20;
+      if (user.education) score += 20;
+      if (user.skills.length >= 1) score += 20;
+      if (user.skills.length >= 3) score += 15;
+      if (apps.length >= 1) score += 25;
+      document.getElementById("readinessPct").textContent = `${score}% Ready`;
+      document.getElementById("readinessBar").style.width = `${score}%`;
+      document.getElementById("readinessLabel").textContent =
+        score >= 80 ? "Awesome! Your profile and applications are launch-ready." :
+        score >= 40 ? "Good progress! Add 3+ skills and apply to reach 100%." :
+        "Complete your profile in AI Matcher to build readiness.";
+    }
+
+    // Light / Dark Mode
+    const themeToggle = document.getElementById("themeToggle");
+    const themeLabel = document.getElementById("themeLabel");
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      themeLabel.textContent = isDark ? "Light" : "Dark";
+    }
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem("s2i_theme"); } catch (e) {}
+      if (saved === "dark") applyTheme(true);
+      else if (saved === "light") applyTheme(false);
+      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) applyTheme(true);
+    })();
+    themeToggle.addEventListener("click", () => {
+      const next = !document.body.classList.contains("dark");
+      applyTheme(next);
+      try { localStorage.setItem("s2i_theme", next ? "dark" : "light"); } catch (e) {}
+    });
+
+    // Auth Modal (FR1)
+    const authModal = document.getElementById("authModal");
+    function openAuthModal() {
+      document.getElementById("authAlert").style.display = "none";
+      authModal.style.display = "flex";
+    }
+    document.getElementById("openAuthBtn").addEventListener("click", openAuthModal);
+    document.getElementById("heroAuthBtn").addEventListener("click", openAuthModal);
+    document.getElementById("mobileAuthBtn").addEventListener("click", openAuthModal);
+    document.getElementById("closeAuthModal").addEventListener("click", () => { authModal.style.display = "none"; });
+    authModal.addEventListener("click", (e) => { if (e.target === authModal) authModal.style.display = "none"; });
+
+    document.getElementById("tabLoginBtn").addEventListener("click", () => {
+      document.getElementById("tabLoginBtn").classList.add("active");
+      document.getElementById("tabRegisterBtn").classList.remove("active");
+      document.getElementById("loginForm").style.display = "block";
+      document.getElementById("registerForm").style.display = "none";
+      document.getElementById("authAlert").style.display = "none";
+    });
+    document.getElementById("tabRegisterBtn").addEventListener("click", () => {
+      document.getElementById("tabRegisterBtn").classList.add("active");
+      document.getElementById("tabLoginBtn").classList.remove("active");
+      document.getElementById("registerForm").style.display = "block";
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("authAlert").style.display = "none";
+    });
+
+    document.querySelectorAll(".demo-acct").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("loginEmail").value = btn.getAttribute("data-email");
+        document.getElementById("loginPassword").value = btn.getAttribute("data-pw");
+      });
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("authAlert");
+      alertEl.style.display = "none";
+      try {
+        const user = loginUser(DB, document.getElementById("loginEmail").value, document.getElementById("loginPassword").value);
+        saveDatabase();
+        authModal.style.display = "none";
+        syncSessionUI();
+        showToast(`Welcome, ${user.name}!`);
+        if (user.role === "recruiter") switchView("recruiter");
+        else if (user.role === "faculty") switchView("faculty");
+        else if (user.role === "admin") switchView("admin");
+        else switchView("matcher");
+      } catch (err) {
+        alertEl.textContent = err.message;
+        alertEl.style.display = "block";
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("authAlert");
+      alertEl.style.display = "none";
+      try {
+        const uid = registerUser(DB, {
+          name: document.getElementById("regName").value,
+          email: document.getElementById("regEmail").value,
+          password: document.getElementById("regPassword").value,
+          role: document.getElementById("regRole").value,
+          dept: document.getElementById("regDept").value
+        });
+        const user = DB.users.find((u) => u.id === uid);
+        DB.sessionUserId = uid;
+        saveDatabase();
+        authModal.style.display = "none";
+        syncSessionUI();
+        showToast(`Registered! Your User ID is ${uid}`);
+        switchView(user.role === "student" ? "matcher" : user.role);
+      } catch (err) {
+        alertEl.textContent = err.message;
+        alertEl.style.display = "block";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      DB.sessionUserId = null;
+      saveDatabase();
+      syncSessionUI();
+      showToast("Logged out");
+      switchView("home");
+    });
+
+    // Student Profile & AI Matcher
+    document.querySelectorAll(".skill-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById("skillsInput");
+        const sk = btn.getAttribute("data-skill");
+        const arr = input.value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+        if (!arr.includes(sk)) { arr.push(sk); input.value = arr.join(", "); showToast(`Added skill: ${sk}`); }
+      });
+    });
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      document.getElementById("studentName").value = "Riya Sharma";
+      document.getElementById("studentDept").value = "B.Tech CSE (AIML)";
+      document.getElementById("educationLevel").value = "UG";
+      document.getElementById("skillsInput").value = "python, sql, excel, data analysis";
+      document.getElementById("sectorInput").value = "Data & AI";
+      document.getElementById("locationInput").value = "Bengaluru";
+      document.getElementById("deadlineFilterInput").value = "";
+      document.getElementById("topKInput").value = "5";
+      document.getElementById("profileForm").dispatchEvent(new Event("submit"));
+    });
+
+    function runPromptAssistant(promptText) {
+      const box = document.getElementById("aiReplyBox");
+      if (!promptText.trim()) {
+        box.innerHTML = `<span style="color:var(--danger-text); font-weight:600;">Enter a prompt describing your education and skills.</span>`;
+        box.style.display = "block";
+        return;
+      }
+      const p = parseUserPrompt(promptText, DB);
+      if (p.name) document.getElementById("studentName").value = p.name;
+      else if (!document.getElementById("studentName").value.trim()) document.getElementById("studentName").value = "Student";
+      if (p.education) document.getElementById("educationLevel").value = p.education;
+      if (p.skills.length) document.getElementById("skillsInput").value = p.skills.join(", ");
+      document.getElementById("sectorInput").value = p.sector || "";
+      document.getElementById("locationInput").value = p.location || "";
+
+      const sk = document.getElementById("skillsInput").value.trim();
+      const edu = document.getElementById("educationLevel").value || "UG";
+      if (!sk) {
+        box.innerHTML = `<strong>AI Coach:</strong> Detected Education = <strong>${edu}</strong>, please include at least one skill (like <em>python, sql, excel</em>).`;
+        box.style.display = "block";
+        return;
+      }
+      box.innerHTML = `<strong>AI Coach:</strong> Detected <strong>Education:</strong> ${edu} &bull; <strong>Skills:</strong> ${sk}` +
+        (p.sector ? ` &bull; <strong>Sector:</strong> ${p.sector}` : "") +
+        (p.location ? ` &bull; <strong>Location:</strong> ${p.location}` : "") + `.`;
+      box.style.display = "block";
+      document.getElementById("profileForm").dispatchEvent(new Event("submit"));
+    }
+
+    document.getElementById("aiPromptForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runPromptAssistant(document.getElementById("aiPromptInput").value);
+    });
+    document.querySelectorAll(".prompt-chip").forEach((c) => c.addEventListener("click", () => {
+      const txt = c.getAttribute("data-prompt");
+      document.getElementById("aiPromptInput").value = txt;
+      runPromptAssistant(txt);
+    }));
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const formAlert = document.getElementById("formAlert");
+      formAlert.style.display = "none";
+
+      const name = document.getElementById("studentName").value.trim();
+      const dept = document.getElementById("studentDept").value.trim();
+      const education = document.getElementById("educationLevel").value;
+      const skills = document.getElementById("skillsInput").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const sector = document.getElementById("sectorInput").value;
+      const location = document.getElementById("locationInput").value.trim();
+      const deadlineBefore = document.getElementById("deadlineFilterInput").value;
+      const topK = parseInt(document.getElementById("topKInput").value, 10) || 5;
+
+      if (!name) { formAlert.textContent = "Please enter your name."; formAlert.style.display = "block"; return; }
+      if (!education) { formAlert.textContent = "Please select your education level."; formAlert.style.display = "block"; return; }
+      if (skills.length === 0) { formAlert.textContent = "Please enter at least one skill."; formAlert.style.display = "block"; return; }
+
+      const user = currentUser();
+      if (user && user.role === "student") {
+        try {
+          updateStudentProfile(DB, user.id, { name, dept, education, skills, preferredSector: sector, location });
+          saveDatabase();
+          syncMasterSelects();
+          updateTrackerBadge();
+        } catch (err) {
+          formAlert.textContent = err.message; formAlert.style.display = "block"; return;
+        }
+      }
+
+      const profile = { name, education, skills, sector, location, deadlineBefore, topK };
+      UI.lastProfile = profile;
+      const { eligibleCount, matches } = recommendInternships(DB, profile);
+      UI.lastEligibleCount = eligibleCount;
+      UI.matches = matches;
+
+      updateApiPreview(profile, eligibleCount, matches);
+
+      const region = document.getElementById("resultsRegion");
+      const skel = document.getElementById("skeletonArea");
+      const split = document.getElementById("splitResults");
+      const noMatch = document.getElementById("noMatchBox");
+      region.style.display = "block";
+      noMatch.style.display = "none";
+      split.style.display = "none";
+      skel.style.display = "grid";
+
+      setTimeout(() => {
+        skel.style.display = "none";
+        applyResultFilter("all");
+        region.scrollIntoView({ behavior: "smooth" });
+      }, 220);
+    });
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        applyResultFilter(chip.getAttribute("data-filter"));
+      });
+    });
+
+    function applyResultFilter(filterType) {
+      let list = [...UI.matches];
+      if (filterType === "remote") list = list.filter((m) => m.location.toLowerCase() === "remote");
+      else if (filterType === "high") list = list.filter((m) => m.matchPercent >= 70);
+      UI.filteredMatches = list;
+
+      const noMatch = document.getElementById("noMatchBox");
+      const split = document.getElementById("splitResults");
+      const summary = document.getElementById("resultsSummary");
+
+      if (list.length === 0) {
+        summary.textContent = `Checked ${UI.lastEligibleCount} open eligible internships.`;
+        noMatch.innerHTML = "No internships matched your current skills or filter. Try adding broader skills (e.g. <em>python, excel, communication</em>) or clearing filters.";
+        noMatch.style.display = "block";
+        split.style.display = "none";
+      } else {
+        noMatch.style.display = "none";
+        split.style.display = "grid";
+        summary.textContent = `Showing ${list.length} matches for ${UI.lastProfile.name} (${UI.lastProfile.education}) from ${UI.lastEligibleCount} eligible OPEN internships.`;
+        UI.selectedId = list[0].id;
+        renderSplitView();
+      }
+    }
+
+    function renderSplitView() {
+      const listEl = document.getElementById("resultsList");
+      const user = currentUser();
+      const savedIds = user && user.role === "student" ? user.savedIds : [];
+      listEl.innerHTML = "";
+
+      UI.filteredMatches.forEach((m) => {
+        const isSaved = savedIds.includes(m.id);
+        const appRow = user ? DB.applications.find((a) => a.studentId === user.id && a.internshipId === m.id) : null;
+        const isSelected = m.id === UI.selectedId;
+        const r = 23, c = 2 * Math.PI * r, off = c * (1 - m.matchPercent / 100);
+
+        const card = document.createElement("article");
+        card.className = `card card-lift job-card${isSelected ? " selected" : ""}`;
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("role", "option");
+        card.setAttribute("aria-selected", String(isSelected));
+        card.innerHTML = `
+          <div class="card-header-flex">
+            <div>
+              <div class="sec-sub" style="margin:0; font-size:0.76rem;">${m.id} &bull; Deadline: ${m.deadline} ${appRow ? `&bull; <span class="badge badge-green">${appRow.status}</span>` : ""}</div>
+              <h4 style="margin:2px 0; font-size:1rem; color:var(--primary);">${m.title}</h4>
+              <div style="font-size:0.84rem; font-weight:600; color:var(--text-secondary);">${m.company}</div>
+            </div>
+            <div class="match-ring">
+              <svg viewBox="0 0 58 58"><circle class="ring-bg" cx="29" cy="29" r="${r}"></circle><circle class="ring-fill" cx="29" cy="29" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"></circle></svg>
+              <div class="ring-label">${m.matchPercent}%<span>Match</span></div>
+            </div>
+          </div>
+          <div class="chip-row" style="margin-top:8px;">
+            <span class="badge badge-neutral">${m.location}</span>
+            <span class="badge badge-neutral">${m.stipend}</span>
+            <span class="badge badge-neutral">${m.duration}</span>
+            <button type="button" class="chip-btn save-inline-btn" data-save="${m.id}" style="margin-left:auto;">${isSaved ? "★ Saved" : "☆ Save"}</button>
+          </div>
+        `;
+        card.addEventListener("click", (ev) => {
+          if (ev.target.closest(".save-inline-btn")) { toggleSave(m.id); return; }
+          UI.selectedId = m.id;
+          renderSplitView();
+        });
+        card.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); UI.selectedId = m.id; renderSplitView(); }
+        });
+        listEl.appendChild(card);
+      });
+
+      const active = UI.filteredMatches.find((m) => m.id === UI.selectedId) || UI.filteredMatches[0];
+      if (active) renderDetailPane(active);
+    }
+
+    function renderDetailPane(m) {
+      const pane = document.getElementById("detailPane");
+      const user = currentUser();
+      const isSaved = user && user.role === "student" && user.savedIds.includes(m.id);
+      const appRow = user ? DB.applications.find((a) => a.studentId === user.id && a.internshipId === m.id) : null;
+
+      const haveHtml = m.matchedSkills.length
+        ? m.matchedSkills.map((s) => `<span class="badge badge-green">✓ ${s}</span>`).join("")
+        : `<span class="sec-sub" style="margin:0;">None matched yet</span>`;
+      const missHtml = m.missingSkills.length
+        ? m.missingSkills.map((s) => `<span class="badge badge-orange">+ Learn: ${s}</span>`).join("")
+        : `<span class="badge badge-green">All required skills covered!</span>`;
+      const coachHtml = m.missingSkills.length
+        ? m.missingSkills.map((sk) => `
+            <div class="gap-step">
+              <div><span class="badge badge-orange">${sk}</span><div class="sec-sub" style="margin:4px 0 0; font-size:0.8rem;">${getGapAdvice(sk)}</div></div>
+              <button type="button" class="btn btn-outline btn-sm sim-skill-btn" data-sim="${sk}">+ Add &amp; Re-rank</button>
+            </div>`).join("")
+        : `<p class="badge badge-green">You are 100% skill-ready!</p>`;
+
+      pane.innerHTML = `
+        <div class="card-header-flex">
+          <div>
+            <span class="badge badge-neutral">${m.sector}</span>
+            <h3 style="margin:6px 0 2px; color:var(--primary);">${m.title}</h3>
+            <div style="font-weight:600; color:var(--text-secondary);">${m.company} &bull; ${m.location}</div>
+          </div>
+          <span class="badge badge-teal" style="font-size:0.88rem;">${m.matchPercent}% Match</span>
+        </div>
+        <div class="chip-row" style="margin:10px 0;">
+          <span class="badge badge-neutral">Stipend: ${m.stipend}</span>
+          <span class="badge badge-neutral">Duration: ${m.duration}</span>
+          <span class="badge badge-neutral">Deadline: ${m.deadline}</span>
+          <span class="badge badge-neutral">${m.eligibility}</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" id="paneApplyBtn" class="btn btn-accent btn-sm" ${appRow ? "disabled style='opacity:0.65;'" : ""}>
+            ${appRow ? `✓ ${appRow.status}` : "Easy Apply Now"}
+          </button>
+          <button type="button" id="paneSaveBtn" class="btn btn-outline btn-sm">${isSaved ? "★ Saved" : "☆ Save Internship"}</button>
+        </div>
+        <div class="why-callout"><strong>Why this matches:</strong> ${m.whyMatches}</div>
+        <div style="margin-bottom:10px;"><div style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">Skills You Have</div><div class="chip-row">${haveHtml}</div></div>
+        <div style="margin-bottom:12px;"><div style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">Missing Skills (Skill Gap Analysis)</div><div class="chip-row">${missHtml}</div></div>
+        <div style="border-top:1px solid var(--border); padding-top:10px;">
+          <div style="font-size:0.86rem; font-weight:700; color:var(--primary); margin-bottom:4px;">AI Career Coach: How to Close Your Gap</div>
+          ${coachHtml}
+        </div>
+      `;
+
+      document.getElementById("paneSaveBtn").addEventListener("click", () => toggleSave(m.id));
+      if (!appRow) {
+        document.getElementById("paneApplyBtn").addEventListener("click", () => {
+          const u = currentUser();
+          if (!u || u.role !== "student") { showToast("Please log in as a Student to apply."); openAuthModal(); return; }
+          openApplyModal(m);
+        });
+      }
+      pane.querySelectorAll(".sim-skill-btn").forEach((btn) => btn.addEventListener("click", () => {
+        const sk = btn.getAttribute("data-sim");
+        const input = document.getElementById("skillsInput");
+        const arr = input.value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+        if (!arr.includes(sk)) arr.push(sk);
+        input.value = arr.join(", ");
+        showToast(`Simulated adding "${sk}" — re-ranking!`);
+        document.getElementById("profileForm").dispatchEvent(new Event("submit"));
+      }));
+    }
+
+    function toggleSave(iid) {
+      const user = currentUser();
+      if (!user || user.role !== "student") { showToast("Please log in as a Student to save internships."); openAuthModal(); return; }
+      const idx = user.savedIds.indexOf(iid);
+      if (idx >= 0) { user.savedIds.splice(idx, 1); showToast(`Removed ${iid} from Saved`); }
+      else { user.savedIds.push(iid); showToast(`Saved ${iid}!`); }
+      saveDatabase();
+      if (UI.filteredMatches.length) renderSplitView();
+      renderTracker();
+    }
+
+    // Easy Apply Modal (FR9)
+    const applyModal = document.getElementById("applyModal");
+    function openApplyModal(m) {
+      const u = currentUser();
+      document.getElementById("applyInternshipId").value = m.id;
+      document.getElementById("applyModalMeta").textContent = `${m.id} • ${m.company} • Deadline ${m.deadline}`;
+      document.getElementById("applyModalTitle").textContent = `Easy Apply: ${m.title}`;
+      document.getElementById("applyName").value = u ? u.name : "";
+      document.getElementById("applyNote").value = "";
+      document.getElementById("applyLink").value = "";
+      applyModal.style.display = "flex";
+    }
+    const closeApply = () => { applyModal.style.display = "none"; };
+    document.getElementById("closeApplyModal").addEventListener("click", closeApply);
+    document.getElementById("cancelApplyBtn").addEventListener("click", closeApply);
+    applyModal.addEventListener("click", (e) => { if (e.target === applyModal) closeApply(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeApply(); authModal.style.display = "none"; } });
+
+    document.getElementById("easyApplyForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = currentUser();
+      if (!user || user.role !== "student") return;
+      const iid = document.getElementById("applyInternshipId").value;
+      const matchObj = UI.matches.find((m) => m.id === iid);
+      try {
+        const apid = applyToInternship(DB, user.id, iid, {
+          note: document.getElementById("applyNote").value.trim(),
+          link: document.getElementById("applyLink").value.trim(),
+          matchPercent: matchObj ? matchObj.matchPercent : 0
+        });
+        saveDatabase();
+        closeApply();
+        showToast(`🎉 Applied! Application ID ${apid} (APPLIED)`);
+        if (UI.filteredMatches.length) renderSplitView();
+        renderTracker();
+        updateTrackerBadge();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Tracker View (FR10, FR11)
+    document.getElementById("markReadBtn").addEventListener("click", () => {
+      const u = currentUser();
+      if (!u || u.role !== "student") return;
+      DB.notifications.forEach((n) => { if (n.userId === u.id) n.isRead = true; });
+      saveDatabase();
+      updateTrackerBadge();
+      renderTracker();
+      showToast("All messages marked as read.");
+    });
+
+    function renderTracker() {
+      const user = currentUser();
+      const deadlinesEl = document.getElementById("deadlineAlertsList");
+      const msgsEl = document.getElementById("statusMessagesList");
+      const appsEl = document.getElementById("appliedList");
+      const savedEl = document.getElementById("savedList");
+
+      if (!user || user.role !== "student") {
+        const promptHtml = `<p class="sec-sub" style="margin:0;">Log in as a Student (e.g. demo <strong>S201</strong>) to view deadlines, messages, saved jobs, and applications.</p>`;
+        deadlinesEl.innerHTML = msgsEl.innerHTML = appsEl.innerHTML = savedEl.innerHTML = promptHtml;
+        return;
+      }
+
+      const alerts = getDeadlineNotifications(DB, user.id, 7);
+      deadlinesEl.innerHTML = alerts.length
+        ? alerts.map((i) => `<div class="gap-step"><div><strong>${i.id} &middot; ${i.title}</strong><div class="sec-sub" style="margin:0; font-size:0.8rem;">${i.company} &mdash; closes ${i.deadline} (${i.daysLeft} day(s) left)</div></div><span class="badge badge-orange">${i.daysLeft}d left</span></div>`).join("")
+        : `<p class="sec-sub" style="margin:0;">No unapplied internships closing within 7 days.</p>`;
+
+      const msgs = DB.notifications.filter((n) => n.userId === user.id);
+      msgsEl.innerHTML = msgs.length
+        ? msgs.map((m) => `<div class="gap-step"><div>${!m.isRead ? `<span class="badge badge-orange">NEW</span> ` : ""}<strong>${m.createdAt}:</strong> ${m.message}</div></div>`).join("")
+        : `<p class="sec-sub" style="margin:0;">No status update messages yet.</p>`;
+
+      const apps = DB.applications.filter((a) => a.studentId === user.id);
+      appsEl.innerHTML = apps.length
+        ? apps.map((a) => {
+            const item = DB.internships.find((i) => i.id === a.internshipId) || {};
+            const stCls = a.status === "SELECTED" ? "badge-green" : a.status === "REJECTED" ? "badge-red" : a.status === "SHORTLISTED" ? "badge-orange" : "badge-teal";
+            return `<div class="gap-step"><div><span class="badge ${stCls}">${a.status}</span> <strong>${a.id} &middot; ${item.title || a.internshipId}</strong><div class="sec-sub" style="margin:2px 0 0; font-size:0.8rem;">${item.company || ""} &bull; Applied ${a.appliedOn} &bull; Match ${a.matchPercent}%</div></div><button type="button" class="btn btn-outline btn-sm withdraw-btn" data-apid="${a.id}">Withdraw</button></div>`;
+          }).join("")
+        : `<p class="sec-sub" style="margin:0;">No applications submitted yet.</p>`;
+      appsEl.querySelectorAll(".withdraw-btn").forEach((b) => b.addEventListener("click", () => {
+        DB.applications = DB.applications.filter((a) => a.id !== b.getAttribute("data-apid"));
+        saveDatabase();
+        renderTracker();
+        updateTrackerBadge();
+        showToast("Application withdrawn");
+      }));
+
+      savedEl.innerHTML = user.savedIds.length
+        ? user.savedIds.map((id) => {
+            const item = DB.internships.find((i) => i.id === id);
+            if (!item) return "";
+            return `<div class="gap-step"><div><strong>${item.title}</strong><div class="sec-sub" style="margin:0; font-size:0.8rem;">${item.company} &bull; ${item.location} &bull; ${item.stipend}</div></div><div style="display:flex; gap:6px;"><button type="button" class="btn btn-primary btn-sm tracker-apply-btn" data-iid="${item.id}">Apply</button><button type="button" class="btn btn-outline btn-sm tracker-unsave-btn" data-iid="${item.id}">Remove</button></div></div>`;
+          }).join("")
+        : `<p class="sec-sub" style="margin:0;">No saved internships yet.</p>`;
+      savedEl.querySelectorAll(".tracker-unsave-btn").forEach((b) => b.addEventListener("click", () => toggleSave(b.getAttribute("data-iid"))));
+      savedEl.querySelectorAll(".tracker-apply-btn").forEach((b) => b.addEventListener("click", () => {
+        const item = DB.internships.find((i) => i.id === b.getAttribute("data-iid"));
+        if (item) openApplyModal(item);
+      }));
+    }
+
+    // Recruiter Portal (FR13, FR14)
+    document.getElementById("newInternshipForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("recruiterFormAlert");
+      alertEl.style.display = "none";
+      try {
+        const iid = addInternshipPost(DB, DB.sessionUserId, {
+          title: document.getElementById("recTitle").value,
+          company: document.getElementById("recCompany").value,
+          sector: document.getElementById("recSector").value,
+          location: document.getElementById("recLocation").value,
+          requiredSkills: document.getElementById("recSkills").value.split(","),
+          minEducation: document.getElementById("recEdu").value,
+          stipend: document.getElementById("recStipend").value,
+          duration: document.getElementById("recDuration").value,
+          deadline: document.getElementById("recDeadline").value
+        });
+        saveDatabase();
+        syncMasterSelects();
+        e.target.reset();
+        document.getElementById("recCompany").value = currentUser().dept;
+        showToast(`Internship ${iid} published!`);
+        renderRecruiterPortal();
+      } catch (err) {
+        alertEl.textContent = err.message;
+        alertEl.style.display = "block";
+      }
+    });
+
+    function renderRecruiterPortal() {
+      const user = currentUser();
+      const area = document.getElementById("recruiterInternshipsArea");
+      if (!user || user.role !== "recruiter") { area.innerHTML = `<p class="sec-sub">Please log in as a Recruiter.</p>`; return; }
+      const posts = DB.internships.filter((i) => i.recruiterId === user.id);
+      if (!posts.length) { area.innerHTML = `<p class="sec-sub">No internships posted yet.</p>`; return; }
+
+      area.innerHTML = posts.map((post) => {
+        const apps = DB.applications.filter((a) => a.internshipId === post.id);
+        const appsHtml = apps.length
+          ? `<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>App ID</th><th>Student</th><th>Match</th><th>Status</th><th>Update Status (FR14)</th></tr></thead><tbody>` +
+            apps.map((a) => {
+              const st = DB.users.find((u) => u.id === a.studentId) || {};
+              const nextOpts = APP_TRANSITIONS[a.status];
+              const ctrl = nextOpts.length
+                ? `<div style="display:flex; gap:6px; align-items:center;"><select class="rec-status-sel" data-apid="${a.id}" style="margin:0; width:auto; padding:4px 8px;">${nextOpts.map((o) => `<option value="${o}">${o}</option>`).join("")}</select><button type="button" class="btn btn-primary btn-sm rec-status-btn" data-apid="${a.id}">Update</button></div>`
+                : `<span class="sec-sub" style="margin:0;">Final state</span>`;
+              return `<tr><td>${a.id}</td><td>${a.studentId} &middot; ${st.name || ""}</td><td>${a.matchPercent}%</td><td><span class="badge badge-teal">${a.status}</span></td><td>${ctrl}</td></tr>`;
+            }).join("") + `</tbody></table></div>`
+          : `<p class="sec-sub" style="margin:8px 0 0; font-size:0.84rem;">No applications received yet.</p>`;
+
+        const controls = post.status === "OPEN"
+          ? `<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+               <input type="date" class="rec-ext-date" data-iid="${post.id}" style="width:auto; margin:0; padding:5px 8px;" />
+               <button type="button" class="btn btn-outline btn-sm rec-ext-btn" data-iid="${post.id}">Extend Deadline</button>
+               <button type="button" class="btn btn-danger btn-sm rec-close-btn" data-iid="${post.id}">Close</button>
+             </div>`
+          : "";
+
+        return `<div class="card" style="background:var(--surface-alt);">
+          <div class="card-header-flex" style="flex-wrap:wrap;">
+            <div><strong>${post.id} &middot; ${post.title}</strong> (${post.location} &bull; ${post.stipend})<div class="sec-sub" style="margin:2px 0 0; font-size:0.82rem;">Deadline: ${post.deadline} &bull; Applications: ${apps.length}</div></div>
+            <span class="badge ${post.status === "OPEN" ? "badge-green" : "badge-red"}">${post.status}</span>
+          </div>
+          ${controls}
+          ${appsHtml}
+        </div>`;
+      }).join("");
+
+      area.querySelectorAll(".rec-ext-btn").forEach((b) => b.addEventListener("click", () => {
+        const iid = b.getAttribute("data-iid");
+        const dt = area.querySelector(`.rec-ext-date[data-iid="${iid}"]`).value;
+        try { extendDeadline(DB, user.id, iid, dt); saveDatabase(); showToast(`Extended ${iid} to ${dt}`); renderRecruiterPortal(); }
+        catch (err) { showToast(err.message); }
+      }));
+      area.querySelectorAll(".rec-close-btn").forEach((b) => b.addEventListener("click", () => {
+        const iid = b.getAttribute("data-iid");
+        try { closeInternshipPost(DB, user.id, iid); saveDatabase(); showToast(`Closed ${iid}`); renderRecruiterPortal(); }
+        catch (err) { showToast(err.message); }
+      }));
+      area.querySelectorAll(".rec-status-btn").forEach((b) => b.addEventListener("click", () => {
+        const apid = b.getAttribute("data-apid");
+        const st = area.querySelector(`.rec-status-sel[data-apid="${apid}"]`).value;
+        try { updateAppStatus(DB, user.id, apid, st); saveDatabase(); showToast(`${apid} updated to ${st}`); renderRecruiterPortal(); }
+        catch (err) { showToast(err.message); }
+      }));
+    }
+
+    // Faculty Report (FR15)
+    function renderFacultyPortal() {
+      const user = currentUser();
+      const area = document.getElementById("facultyReportArea");
+      if (!user || user.role !== "faculty") { area.innerHTML = `<p class="sec-sub">Please log in as Faculty.</p>`; return; }
+      const r = getActivityReport(DB, user.id);
+      area.innerHTML = `
+        <div class="grid-4">
+          <div class="card stat-card"><div class="stat-lbl">Students</div><div class="stat-num">${r.studentsCount}</div></div>
+          <div class="card stat-card"><div class="stat-lbl">Recruiters</div><div class="stat-num">${r.recruitersCount}</div></div>
+          <div class="card stat-card"><div class="stat-lbl">Internships (Open/Closed)</div><div class="stat-num">${r.internshipsCount} <span style="font-size:0.9rem; color:var(--muted);">(${r.openCount}/${r.closedCount})</span></div></div>
+          <div class="card stat-card"><div class="stat-lbl">Applications</div><div class="stat-num">${r.applicationsCount}</div></div>
+        </div>
+        <div class="card"><h3 style="margin-top:0;">Applications by Status</h3><div class="chip-row">${Object.entries(r.byStatus).map(([k, v]) => `<span class="badge badge-teal">${k}: ${v}</span>`).join("")}</div></div>
+        <div class="card"><h3 style="margin-top:0;">Student Participation</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Edu</th><th>Skills</th><th>Apps</th><th>Status</th></tr></thead><tbody>
+          ${r.students.map((s) => `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.dept}</td><td>${s.education}</td><td>${s.skillCount}</td><td>${s.appCount}</td><td><span class="badge ${s.active ? "badge-green" : "badge-red"}">${s.active ? "ACTIVE" : "DEACTIVATED"}</span></td></tr>`).join("")}
+        </tbody></table></div></div>
+        <div class="card"><h3 style="margin-top:0;">All Internships</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Company</th><th>Sector</th><th>Deadline</th><th>Status</th></tr></thead><tbody>
+          ${DB.internships.map((i) => `<tr><td>${i.id}</td><td>${i.title}</td><td>${i.company}</td><td>${i.sector}</td><td>${i.deadline}</td><td><span class="badge ${i.status === "OPEN" ? "badge-green" : "badge-red"}">${i.status}</span></td></tr>`).join("")}
+        </tbody></table></div></div>
+      `;
+    }
+
+    // Admin Panel (FR16)
+    function renderAdminPortal() {
+      const user = currentUser();
+      const area = document.getElementById("adminPanelArea");
+      if (!user || user.role !== "admin") { area.innerHTML = `<p class="sec-sub">Please log in as Administrator.</p>`; return; }
+      const r = getActivityReport(DB, user.id);
+      area.innerHTML = `
+        <div class="grid-4">
+          <div class="card stat-card"><div class="stat-lbl">Students</div><div class="stat-num">${r.studentsCount}</div></div>
+          <div class="card stat-card"><div class="stat-lbl">Recruiters</div><div class="stat-num">${r.recruitersCount}</div></div>
+          <div class="card stat-card"><div class="stat-lbl">Internships</div><div class="stat-num">${r.internshipsCount}</div></div>
+          <div class="card stat-card"><div class="stat-lbl">Applications</div><div class="stat-num">${r.applicationsCount}</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Master Skills (${DB.skills.length})</h3>
+            <div style="display:flex; gap:8px; margin-bottom:10px;"><input id="admSkillInput" type="text" placeholder="Add skill (e.g. rust)" style="margin:0;" /><button id="admAddSkillBtn" type="button" class="btn btn-primary btn-sm">Add</button></div>
+            <div class="chip-row">${DB.skills.map((s) => `<span class="badge badge-neutral">${s}</span>`).join("")}</div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Master Sectors (${DB.sectors.length})</h3>
+            <div style="display:flex; gap:8px; margin-bottom:10px;"><input id="admSectorInput" type="text" placeholder="Add sector (e.g. Cloud Computing)" style="margin:0;" /><button id="admAddSectorBtn" type="button" class="btn btn-primary btn-sm">Add</button></div>
+            <div class="chip-row">${DB.sectors.map((s) => `<span class="badge badge-teal">${s}</span>`).join("")}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header-flex" style="margin-bottom:8px;"><h3 style="margin:0;">Manage User Accounts</h3><button id="resetDemoBtn" type="button" class="btn btn-outline btn-sm">Reset Demo Data</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            ${DB.users.map((u) => `<tr><td>${u.id}</td><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td><span class="badge ${u.active ? "badge-green" : "badge-red"}">${u.active ? "ACTIVE" : "DEACTIVATED"}</span></td><td>${u.id === user.id ? `<span class="sec-sub" style="margin:0;">Current Admin</span>` : `<button type="button" class="btn btn-sm ${u.active ? "btn-danger" : "btn-accent"} adm-toggle-user" data-uid="${u.id}">${u.active ? "Deactivate" : "Activate"}</button>`}</td></tr>`).join("")}
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Manage Internships</h3>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Company</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            ${DB.internships.map((i) => `<tr><td>${i.id}</td><td>${i.title}</td><td>${i.company}</td><td>${i.deadline}</td><td><span class="badge ${i.status === "OPEN" ? "badge-green" : "badge-red"}">${i.status}</span></td><td>${i.status === "OPEN" ? `<button type="button" class="btn btn-danger btn-sm adm-close-int" data-iid="${i.id}">Close</button>` : "&mdash;"}</td></tr>`).join("")}
+          </tbody></table></div>
+        </div>
+      `;
+
+      document.getElementById("admAddSkillBtn").addEventListener("click", () => {
+        try { const s = addMasterItem(DB, user.id, "skill", document.getElementById("admSkillInput").value); saveDatabase(); syncMasterSelects(); showToast(`Skill '${s}' added`); renderAdminPortal(); }
+        catch (err) { showToast(err.message); }
+      });
+      document.getElementById("admAddSectorBtn").addEventListener("click", () => {
+        try { const s = addMasterItem(DB, user.id, "sector", document.getElementById("admSectorInput").value); saveDatabase(); syncMasterSelects(); showToast(`Sector '${s}' added`); renderAdminPortal(); }
+        catch (err) { showToast(err.message); }
+      });
+      area.querySelectorAll(".adm-toggle-user").forEach((b) => b.addEventListener("click", () => {
+        try { const act = toggleUserActive(DB, user.id, b.getAttribute("data-uid")); saveDatabase(); showToast(`User is now ${act ? "ACTIVE" : "DEACTIVATED"}`); renderAdminPortal(); }
+        catch (err) { showToast(err.message); }
+      }));
+      area.querySelectorAll(".adm-close-int").forEach((b) => b.addEventListener("click", () => {
+        try { closeInternshipPost(DB, user.id, b.getAttribute("data-iid")); saveDatabase(); showToast("Internship closed"); renderAdminPortal(); }
+        catch (err) { showToast(err.message); }
+      }));
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        DB = createSeedDatabase();
+        DB.sessionUserId = "A401";
+        saveDatabase();
+        syncMasterSelects();
+        syncSessionUI();
+        showToast("Demo data reset!");
+        renderAdminPortal();
+      });
+    }
+
+    // Live REST JSON Preview, Copy & Download
+    function updateApiPreview(profile, eligibleCount, matches) {
+      document.getElementById("apiRequestPreview").textContent = JSON.stringify({
+        student_name: profile.name, education: profile.education,
+        skills: profile.skills.map((s) => s.toLowerCase()), sector: profile.sector || "Any",
+        location: profile.location || "Any", top_k: profile.topK
+      }, null, 2);
+
+      document.getElementById("apiResponsePreview").textContent = JSON.stringify({
+        problem_statement_id: "25034", eligible_count: eligibleCount,
+        recommendations: matches.map((m, idx) => ({
+          rank: idx + 1, id: m.id, title: m.title, company: m.company,
+          duration: m.duration, stipend: m.stipend, deadline: m.deadline,
+          match_percent: m.matchPercent, cosine_similarity: m.cosineScore,
+          matched_skills: m.matchedSkills, missing_skills: m.missingSkills, why_matches: m.whyMatches
+        }))
+      }, null, 2);
+    }
+
+    document.getElementById("copyApiBtn").addEventListener("click", () => {
+      const txt = document.getElementById("apiResponsePreview").textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast("Copied JSON response!"));
+    });
+    document.getElementById("downloadApiBtn").addEventListener("click", () => {
+      const blob = new Blob([document.getElementById("apiResponsePreview").textContent], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "skill2intern_recommendations.json"; a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded skill2intern_recommendations.json");
+    });
+
+    // Startup Initialization
+    syncMasterSelects();
+    syncSessionUI();
+    const initSample = recommendInternships(DB, { name: "Riya Sharma", education: "UG", skills: ["python", "sql", "excel"], sector: "Data & AI", location: "Bengaluru", topK: 3 });
+    updateApiPreview({ name: "Riya Sharma", education: "UG", skills: ["python", "sql", "excel"], sector: "Data & AI", location: "Bengaluru", topK: 3 }, initSample.eligibleCount, initSample.matches);
+  </script>
+</body>
+</html>
